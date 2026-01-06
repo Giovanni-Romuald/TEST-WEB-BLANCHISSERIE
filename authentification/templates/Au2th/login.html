@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - ESOFT</title>
+    <link rel="icon" type="image/x-icon" href="{% static 'img/logo.ico' %}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{% static 'css/login.css' %}">
+    <link rel="stylesheet" href="{% static 'css/message.css' %}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- Split Container -->
+    <div class="split-container">
+        <!-- Info Panel (Left) -->
+        <div class="info-panel">
+            <!-- Back Button -->
+            <a href="{% url 'index' %}" class="btn-retour" id="btnRetour">
+                <i class="fas fa-arrow-left"></i>
+                <span>Back</span>
+            </a>
+
+            <!-- Theme Toggle -->
+            <div class="theme-toggle" id="themeToggle">
+                <i class="fas fa-sun"></i>
+                <i class="fas fa-moon"></i>
+            </div>
+            
+            <div class="platform-intro">
+                <h1 class="platform-title">
+                    Multi-Branch Laundry <span class="highlight">Management</span>
+                </h1>
+                
+                <p class="platform-description">
+                    A modern and responsive web platform to manage your laundry system with advanced features for staff, clients, and administrators.
+                </p>
+                
+                <div class="features-list">
+                    <div class="feature-item">
+                        <div class="feature-icon">
+                            <i class="fas fa-clipboard-list"></i>
+                        </div>
+                        <div class="feature-content">
+                            <h3>Work Orders</h3>
+                            <p>Create and manage customer orders with garment tracking and automatic amount calculation.</p>
+                        </div>
+                    </div>
+                    
+                    <div class="feature-item">
+                        <div class="feature-icon">
+                            <i class="fas fa-chart-line"></i>
+                        </div>
+                        <div class="feature-content">
+                            <h3>Operational Tracking</h3>
+                            <p>Track each order through its statuses in real time: Received → In Progress → Completed → Delivered.</p>
+                        </div>
+                    </div>
+                    
+                    <div class="feature-item">
+                        <div class="feature-icon">
+                            <i class="fas fa-file-invoice-dollar"></i>
+                        </div>
+                        <div class="feature-content">
+                            <h3>Billing & Receipts</h3>
+                            <p>Automatically generate invoices and fiscal receipts compliant with local regulations.</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="stats-container">
+                    <div class="stat-item">
+                        <div class="stat-value">500+</div>
+                        <div class="stat-label">Satisfied Customers</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value">99%</div>
+                        <div class="stat-label">Satisfaction Rate</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value">24h</div>
+                        <div class="stat-label">Responsive Support</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Login Panel (Right) -->
+        <div class="login-panel">
+            <div class="login-container">
+                <div class="login-card">
+                    <!-- Login Header -->
+                    <div class="login-header">
+                        <div class="login-logo">
+                            <img src="{% static 'img/logo.ico' %}" alt="ESOFT Logo" width="50">
+
+                           
+                            <div class="login-logo-text">ESOFT</div>
+                        </div>
+                        <h1 class="login-title">Log in to your account</h1>
+                        <p class="login-subtitle">Access your laundry management dashboard</p>
+                    </div>
+                    
+                    <!-- Error/Success Messages (hidden by default) -->
+                    <div class="message message-error" id="errorMessage" style="display: none;">
+                        <i class="fas fa-exclamation-circle"></i>
+                        <span id="errorText">Incorrect credentials. Please try again.</span>
+                    </div>
+                    
+                    <div class="message message-success" id="successMessage" style="display: none;">
+                        <i class="fas fa-check-circle"></i>
+                        <span id="successText">Login successful! Redirecting...</span>
+                    </div>
+                    
+                    <!-- Login Form -->
+                    <form id="loginForm" method="POST" action="{% url 'login_user' %}">
+                        {% csrf_token %}
+                         {% if messages %}
+                        <div class="messages-container">
+                            {% for message in messages %}
+                            <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                                {{ message }}
+                                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                            </div>
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+                        <div class="form-group">
+                            <label for="email" class="form-label">Email address</label>
+                            <div class="input-group">
+                                <i class="fas fa-envelope input-icon"></i>
+                                <input type="email" id="email" name="email" class="form-input" placeholder="your@email.com" required>
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="password" class="form-label">Password</label>
+                            <div class="input-group">
+                                <i class="fas fa-lock input-icon"></i>
+                                <input type="password" id="password" name="password" class="form-input" placeholder="Your password" required>
+                                <button type="button" class="password-toggle" id="passwordToggle">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <div class="remember-forgot">
+                            <div class="checkbox-group">
+                                <input type="checkbox" id="remember" name="remember" class="checkbox-input">
+                                <label for="remember" class="checkbox-label">Remember me</label>
+                            </div>
+                            <a href="{% url 'password_reset' %}" class="forgot-link">Forgot password?</a>
+                        </div>
+                        
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-sign-in-alt"></i> Log in
+                        </button>
+                    </form>
+                    
+                    <div class="signup-link">
+                        New to ESOFT? <a href="{% url 'signUp' %}">Create an account</a>
+                    </div>
+                </div>
+                
+                <div class="login-footer">
+                    <p>© 2026 ESOFT. All rights reserved. <a href="#">Privacy Policy</a></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+      <script>
+         // Gestion du bouton retour
+        const btnRetour = document.getElementById('btnRetour');
+        btnRetour.addEventListener('click', () => {
+            // Retour à la page précédente
+            if (document.referrer && document.referrer !== window.location.href) {
+                window.history.back();
+            } else {
+                // Si aucune page précédente, rediriger vers l'accueil
+                window.location.href = '/';
+            }
+        });
+        
+        // Gestion du thème clair/sombre
+        const themeToggle = document.getElementById('themeToggle');
+        const htmlElement = document.documentElement;
+        
+        // Vérifier le thème sauvegardé ou la préférence système
+        const savedTheme = localStorage.getItem('theme') || 'light';
+        const systemPrefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+        
+        // Appliquer le thème initial
+        if (savedTheme === 'dark' || (savedTheme === 'system' && systemPrefersDark)) {
+            enableDarkMode();
+        } else {
+            enableLightMode();
+        }
+        
+        // Basculer entre les thèmes
+        themeToggle.addEventListener('click', () => {
+            if (htmlElement.classList.contains('dark-mode')) {
+                enableLightMode();
+                localStorage.setItem('theme', 'light');
+            } else {
+                enableDarkMode();
+                localStorage.setItem('theme', 'dark');
+            }
+        });
+        
+        function enableDarkMode() {
+            htmlElement.classList.add('dark-mode');
+            htmlElement.style.setProperty('--primary', 'var(--dark-primary)');
+            htmlElement.style.setProperty('--secondary', 'var(--dark-secondary)');
+            htmlElement.style.setProperty('--accent', 'var(--dark-accent)');
+            htmlElement.style.setProperty('--text', 'var(--dark-text)');
+            htmlElement.style.setProperty('--text-secondary', 'var(--dark-text-secondary)');
+            htmlElement.style.setProperty('--card', 'var(--dark-card)');
+            htmlElement.style.setProperty('--border', 'var(--dark-border)');
+            htmlElement.style.setProperty('--gradient', 'var(--dark-gradient)');
+            htmlElement.style.setProperty('--gradient-light', 'var(--dark-gradient-light)');
+        }
+        
+        function enableLightMode() {
+            htmlElement.classList.remove('dark-mode');
+            htmlElement.style.setProperty('--primary', 'var(--light-primary)');
+            htmlElement.style.setProperty('--secondary', 'var(--light-secondary)');
+            htmlElement.style.setProperty('--accent', 'var(--light-accent)');
+            htmlElement.style.setProperty('--text', 'var(--light-text)');
+            htmlElement.style.setProperty('--text-secondary', 'var(--light-text-secondary)');
+            htmlElement.style.setProperty('--card', 'var(--light-card)');
+            htmlElement.style.setProperty('--border', 'var(--light-border)');
+            htmlElement.style.setProperty('--gradient', 'var(--light-gradient)');
+            htmlElement.style.setProperty('--gradient-light', 'var(--light-gradient-light)');
+        }
+        
+        // Toggle password visibility
+        const passwordToggle = document.getElementById('passwordToggle');
+        const passwordInput = document.getElementById('password');
+        
+        passwordToggle.addEventListener('click', () => {
+            const type = passwordInput.getAttribute('type') === 'password' ? 'text' : 'password';
+            passwordInput.setAttribute('type', type);
+            
+            // Change icon
+            const icon = passwordToggle.querySelector('i');
+            if (type === 'text') {
+                icon.classList.remove('fa-eye');
+                icon.classList.add('fa-eye-slash');
+            } else {
+                icon.classList.remove('fa-eye-slash');
+                icon.classList.add('fa-eye');
+            }
+        });
+        
+        // Form submission
+        const loginForm = document.getElementById('loginForm');
+        const errorMessage = document.getElementById('errorMessage');
+        const successMessage = document.getElementById('successMessage');
+        
+       
+       
+       
+       
+        
+        // Helper functions
+        function isValidEmail(email) {
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            return emailRegex.test(email);
+        }
+        
+        function showError(message) {
+            document.getElementById('errorText').textContent = message;
+            errorMessage.style.display = 'flex';
+            successMessage.style.display = 'none';
+            
+            // Auto hide after 5 seconds
+            setTimeout(() => {
+                errorMessage.style.display = 'none';
+            }, 5000);
+        }
+        
+        function showSuccess(message) {
+            document.getElementById('successText').textContent = message;
+            successMessage.style.display = 'flex';
+            errorMessage.style.display = 'none';
+            
+            // Auto hide after 5 seconds
+            setTimeout(() => {
+                successMessage.style.display = 'none';
+            }, 5000);
+        }
+        
+        // Add some visual feedback on form inputs
+        const formInputs = document.querySelectorAll('.form-input');
+        formInputs.forEach(input => {
+            input.addEventListener('focus', () => {
+                input.parentElement.style.borderRadius = 'var(--radius)';
+            });
+            
+            input.addEventListener('blur', () => {
+                input.parentElement.style.borderRadius = 'var(--radius)';
+            });
+        });
+        
+        // Animation for feature items on page load
+        window.addEventListener('load', () => {
+            const featureItems = document.querySelectorAll('.feature-item');
+            featureItems.forEach((item, index) => {
+                item.style.opacity = '0';
+                item.style.transform = 'translateX(-20px)';
+                item.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+                
+                setTimeout(() => {
+                    item.style.opacity = '1';
+                    item.style.transform = 'translateX(0)';
+                }, 300 + (index * 200));
+            });
+            
+            // Animate stats
+            const statValues = document.querySelectorAll('.stat-value');
+            statValues.forEach((stat, index) => {
+                stat.style.opacity = '0';
+                stat.style.transform = 'translateY(20px)';
+                stat.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+                
+                setTimeout(() => {
+                    stat.style.opacity = '1';
+                    stat.style.transform = 'translateY(0)';
+                }, 800 + (index * 200));
+            });
+            
+            // Animation du formulaire
+            const loginCard = document.querySelector('.login-card');
+            loginCard.style.opacity = '0';
+            loginCard.style.transform = 'translateX(30px)';
+            loginCard.style.transition = 'opacity 0.8s ease, transform 0.8s ease';
+            
+            setTimeout(() => {
+                loginCard.style.opacity = '1';
+                loginCard.style.transform = 'translateX(0)';
+            }, 300);
+            
+            // Animation du bouton retour
+            const btnRetour = document.getElementById('btnRetour');
+            btnRetour.style.opacity = '0';
+            btnRetour.style.transform = 'translateX(-20px)';
+            btnRetour.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+            
+            setTimeout(() => {
+                btnRetour.style.opacity = '1';
+                btnRetour.style.transform = 'translateX(0)';
+            }, 200);
+        });
+        
+    </script>
+</body>
+</html>

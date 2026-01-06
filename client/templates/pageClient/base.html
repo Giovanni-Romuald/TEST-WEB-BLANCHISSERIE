@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}ESOFT Client - Dashboard{% endblock %}</title>
+    <link rel="icon" type="image/x-icon" href="{% static 'img/logo.ico' %}">
+    
+    <!-- Stylesheets -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{% static 'css/homeClient.css' %}">
+    <link rel="stylesheet" href="{% static 'css/messages.css' %}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Block pour les styles additionnels -->
+    {% block extra_css %}{% endblock %}
+    
+    <style>
+        /* Badges de statut de commande */
+        .badge-status {
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 0.8em;
+            font-weight: 500;
+            margin-bottom: 3px;
+            display: inline-block;
+        }
+
+        .badge-attente {
+            background-color: #fff3cd;
+            color: #856404;
+            border: 1px solid #ffeaa7;
+        }
+
+        .badge-cours {
+            background-color: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+
+        .badge-terminee {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .badge-livree {
+            background-color: #cce5ff;
+            color: #004085;
+            border: 1px solid #b8daff;
+        }
+
+        .badge-annulee {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        /* Badges de statut de paiement */
+        .badge-paiement {
+            padding: 4px 8px;
+            border-radius: 10px;
+            font-size: 0.75em;
+            font-weight: 500;
+            display: inline-block;
+        }
+
+        .badge-paid {
+            background-color: #198754;
+            color: white;
+        }
+
+        .badge-pending {
+            background-color: #fd7e14;
+            color: white;
+        }
+
+        .badge-failed {
+            background-color: #dc3545;
+            color: white;
+        }
+
+        .badge-partiel {
+            background-color: #6f42c1;
+            color: white;
+        }
+
+        .badge-notpaid {
+            background-color: #adb5bd;
+            color: #212529;
+        }
+
+        .badge-default {
+            background-color: #6c757d;
+            color: white;
+        }
+
+        /* Boutons d'action */
+        .action-buttons {
+            display: flex;
+            gap: 4px;
+        }
+
+        .btn-sm {
+            padding: 4px 8px;
+            font-size: 12px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Messages -->
+    {% if messages %}
+    <div class="messages-fixed-container" id="messagesContainer">
+        {% for message in messages %}
+        <div class="message-alert {{ message.tags }}" id="message-{{ forloop.counter }}">
+            <div class="message-content">
+                {{ message }}
+            </div>
+            <button type="button" class="message-close" onclick="closeMessage('message-{{ forloop.counter }}')">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <div class="dashboard-container">
+        <!-- Sidebar -->
+        <div class="sidebar" id="sidebar">
+            <div class="logo-area">
+                <img src="{% static 'img/logo.ico' %}" alt="ESOFT Logo" width="30">
+                <div class="logo-text">ESOFT Client</div>
+            </div>
+            
+            <div class="user-profile">
+                <div class="user-avatar">
+                    {% if user.is_authenticated %}
+                        {{ user.username|slice:":1" }}{{ user.prenom|slice:":1" }}
+                    {% else %}
+                        GU
+                    {% endif %}
+                </div>
+                <div class="user-info">
+                    {% if user.is_authenticated %}
+                        <h3>{{ user.username }} {{ user.prenom }}</h3>
+                        <p>Client</p>
+                    {% else %}
+                        <h3>Guest</h3>
+                        <p>Not logged in</p>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <div class="nav-menu">
+                <div class="nav-item active" data-page="dashboard">
+                    <i class="fas fa-home"></i>
+                    <span>Dashboard</span>
+                </div>
+                
+                <div class="nav-item" data-page="profile">
+                    <i class="fas fa-user-circle"></i>
+                    <span>My Profile</span>
+                </div>
+                
+                <div class="nav-item" data-page="orders">
+                    <i class="fas fa-shopping-bag"></i>
+                    <span>My Orders</span>
+                </div>
+                
+                <div class="nav-item" data-page="new-order">
+                    <i class="fas fa-plus-circle"></i>
+                    <span>New Order</span>
+                </div>
+                
+                <div class="nav-item" data-page="tracking">
+                    <i class="fas fa-map-marker-alt"></i>
+                    <span>Real-time Tracking</span>
+                </div>
+                
+                <div class="nav-item" data-page="invoices">
+                    <i class="fas fa-file-invoice-dollar"></i>
+                    <span>Invoices & Payments</span>
+                </div>
+                
+                <div class="nav-divider"></div>
+                
+                <div class="nav-item" data-page="notifications">
+                    <i class="fas fa-bell"></i>
+                    <span>Notifications</span>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Header -->
+            <div class="top-header">
+                <div class="mobile-menu-toggle" id="mobileMenuToggle">
+                    <i class="fas fa-bars"></i>
+                </div>
+                
+                <div class="page-title">
+                    <h1>{% block page_title %}Dashboard{% endblock %}</h1>
+                    <p>{% block page_subtitle %}Welcome to your ESOFT client area{% endblock %}</p>
+                </div>
+                
+                <div class="header-actions">
+                    <div class="notification-bell">
+                        <i class="fas fa-bell"></i>
+                        {% if notifications_count %}
+                        <div class="notification-badge">{{ notifications_count }}</div>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="theme-toggle" id="themeToggle">
+                        <i class="fas fa-sun"></i>
+                        <i class="fas fa-moon"></i>
+                    </div>
+                    
+                    {% if user.is_authenticated %}
+                    <a href="{% url 'logout' %}" class="btn-logout">
+                        <i class="fas fa-sign-out-alt"></i> Logout
+                    </a>
+                    {% else %}
+                    <a href="{% url 'login_user' %}" class="btn-logout">
+                        <i class="fas fa-sign-in-alt"></i> Login
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <!-- Content Area -->
+            <div class="content-area">
+                {% block content %}
+                <!-- Le contenu spécifique à chaque page sera inséré ici -->
+                {% endblock %}
+            </div>
+            
+            <!-- Footer -->
+            <div class="dashboard-footer">
+                &copy; 2026 ESOFT Client Portal. All rights reserved. 
+            </div>
+        </div>
+    </div>
+
+    <!-- Modals Container -->
+    <div class="modals-container">
+        {% block modals %}{% endblock %}
+    </div>
+
+    <!-- Scripts -->
+    <script src="{% static 'js/client.js' %}"></script>
+    <script src="{% static 'js/messages.js' %}"></script>
+    
+    <!-- Block pour les scripts additionnels -->
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

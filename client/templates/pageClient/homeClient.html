@@ -1,0 +1,860 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ESOFT Client - Dashboard</title>
+    <link rel="icon" type="image/x-icon" href="{% static 'img/logo.ico' %}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{% static 'css/homeClient.css' %}">
+    <link rel="stylesheet" href="{% static 'css/messages.css' %}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+ 
+
+    
+</head>
+<body>
+    <!-- Messages -->
+    {% if messages %}
+    <div class="messages-fixed-container" id="messagesContainer">
+        {% for message in messages %}
+        <div class="message-alert {{ message.tags }}" id="message-{{ forloop.counter }}">
+            <div class="message-content">
+                {{ message }}
+            </div>
+            <button type="button" class="message-close" onclick="closeMessage('message-{{ forloop.counter }}')">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <div class="dashboard-container">
+        <!-- Sidebar -->
+        <div class="sidebar" id="sidebar">
+            <div class="logo-area">
+                <img src="{% static 'img/logo.ico' %}" alt="ESOFT Logo" width="30">
+
+              
+                <div class="logo-text">ESOFT Client</div>
+            </div>
+            
+            <div class="user-profile">
+                <div class="user-avatar">
+                    {% if user.is_authenticated %}
+                        {{ user.username|slice:":1" }}{{ user.prenom|slice:":1" }}
+                    {% else %}
+                        GU
+                    {% endif %}
+                </div>
+                <div class="user-info">
+                    {% if user.is_authenticated %}
+                        <h3>{{ user.username }} {{ user.prenom }}</h3>
+                        <p>Client</p>
+                    {% else %}
+                        <h3>Guest</h3>
+                        <p>Not logged in</p>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <div class="nav-menu">
+                <div class="nav-item active" data-page="dashboard">
+                    <i class="fas fa-home"></i>
+                    <span>Dashboard</span>
+                </div>
+                
+                <div class="nav-item" data-page="profile">
+                    <i class="fas fa-user-circle"></i>
+                    <span>My Profile</span>
+                </div>
+            <div class="nav-item" data-page="orders">
+                <i class="fas fa-shopping-bag"></i>
+                <span>My Orders</span>
+                {% if active_orders_count > 0 %}
+                    <span class="orders-badge">
+                        <i class="fas fa-box-open"></i>
+                        <span class="count">{{ active_orders_count }}</span>
+                    </span>
+                {% endif %}
+            </div>
+                
+                <div class="nav-item" data-page="new-order">
+                    <i class="fas fa-plus-circle"></i>
+                    <span>New Order</span>
+                </div>
+                
+                <div class="nav-item" data-page="tracking">
+                    <i class="fas fa-map-marker-alt"></i>
+                    <span>Real-time Tracking</span>
+                </div>
+                
+                <div class="nav-item" data-page="invoices">
+                    <i class="fas fa-file-invoice-dollar"></i>
+                    <span>Invoices & Payments</span>
+                </div>
+                
+                <div class="nav-divider"></div>
+                
+         <div class="nav-item" data-page="notifications">
+            <i class="fas fa-bell"></i>
+            <span>Notifications</span>
+            {% if notifications_unread_count > 0 %}
+                <span class="notification-counter">{{ notifications_unread_count }}</span>
+            {% endif %}
+        </div>
+
+
+            </div>
+        </div>
+        
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Header -->
+            <div class="top-header">
+                <div class="mobile-menu-toggle" id="mobileMenuToggle">
+                    <i class="fas fa-bars"></i>
+                </div>
+                
+                <div class="page-title">
+                    <h1>Dashboard</h1>
+                    <p>Welcome to your ESOFT client area</p>
+                </div>
+                
+                <div class="header-actions">
+                    <div class="notification-bell">
+                        <i class="fas fa-bell"></i>
+                        {% if notifications_count %}
+                        <div class="notification-badge">{{ notifications_count }}</div>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="theme-toggle" id="themeToggle">
+                        <i class="fas fa-sun"></i>
+                        <i class="fas fa-moon"></i>
+                    </div>
+                    
+                    {% if user.is_authenticated %}
+                    <a href="{% url 'logout' %}" class="btn-logout">
+                        <i class="fas fa-sign-out-alt"></i> Logout
+                    </a>
+                    {% else %}
+                    <a href="{% url 'login_user' %}" class="btn-logout">
+                        <i class="fas fa-sign-in-alt"></i> Login
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <!-- Content Area -->
+            <div class="content-area">
+                <!-- Dashboard Page -->
+                <div class="page-content active" id="dashboard-page">
+                    <!-- Stats Cards -->
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-header">
+                                <div class="stat-info">
+                                    <h3>{{ active_orders }}</h3>
+                                    <p>Active Orders</p>
+                                    {% if trend_active >= 0 %}
+                                        <span class="stat-trend trend-up">+{{ trend_active }} this week</span>
+                                    {% else %}
+                                        <span class="stat-trend trend-down">{{ trend_active }} this week</span>
+                                    {% endif %}
+                                </div>
+                                <div class="stat-icon icon-orders">
+                                    <i class="fas fa-shopping-bag"></i>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="stat-card">
+                            <div class="stat-header">
+                                <div class="stat-info">
+                                    <h3>{{ pending_orders }}</h3>
+                                    <p>Pending</p>
+                                    {% if trend_pending >= 0 %}
+                                        <span class="stat-trend trend-up">+{{ trend_pending }} this week</span>
+                                    {% else %}
+                                        <span class="stat-trend trend-down">{{ trend_pending }} this week</span>
+                                    {% endif %}
+                                </div>
+                                <div class="stat-icon icon-pending">
+                                    <i class="fas fa-clock"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Quick Actions -->
+                    <div class="dashboard-section">
+                        <div class="section-header">
+                            <h2 class="section-title">Quick Actions</h2>
+                        </div>
+                        
+                        <div class="quick-actions-grid">
+                            <div class="quick-action-card" data-page="new-order">
+                                <div class="action-icon">
+                                    <i class="fas fa-plus-circle"></i>
+                                </div>
+                                <h3 class="action-title">New Order</h3>
+                                <p class="action-desc">Drop off your clothes at a branch</p>
+                            </div>
+                            
+                            <div class="quick-action-card" data-page="tracking">
+                                <div class="action-icon">
+                                    <i class="fas fa-map-marker-alt"></i>
+                                </div>
+                                <h3 class="action-title">Track Order</h3>
+                                <p class="action-desc">Check your order status</p>
+                            </div>
+                            
+                            <div class="quick-action-card" data-page="invoices">
+                                <div class="action-icon">
+                                    <i class="fas fa-file-invoice-dollar"></i>
+                                </div>
+                                <h3 class="action-title">Pay Invoice</h3>
+                                <p class="action-desc">Pay your bills online</p>
+                            </div>
+                            
+                            <div class="quick-action-card" data-page="chat">
+                                <div class="action-icon">
+                                    <i class="fas fa-comments"></i>
+                                </div>
+                                <h3 class="action-title">Contact Support</h3>
+                                <p class="action-desc">Chat with our team</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                   
+                    
+                    <!-- Available Services -->
+                    <div class="dashboard-section">
+                        <div class="section-header">
+                            <h2 class="section-title">Available Services</h2>
+                        </div>
+                        
+                        <div class="services-grid">
+                            <div class="service-card">
+                                <div class="service-icon"><i class="fas fa-soap"></i></div>
+                                <div class="service-name">Washing</div>
+                                <div class="service-price">From €15</div>
+                            </div>
+                           <div class="service-card horizontal">
+                            <div class="service-icon"><i class="fas fa-vest"></i></div>
+                            <div class="service-details">
+                                <div class="service-name">Ironing</div>
+                                <div class="service-price">From €12</div>
+                            </div>
+                        </div>
+                            <div class="service-card">
+                                <div class="service-icon"><i class="fas fa-bolt"></i></div>
+                                <div class="service-name">Express</div>
+                                <div class="service-price">From €25</div>
+                            </div>
+                            <div class="service-card">
+                                <div class="service-icon"><i class="fas fa-star"></i></div>
+                                <div class="service-name">Special Cleaning</div>
+                                <div class="service-price">From €30</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Profile Page -->
+                <div class="page-content" id="profile-page">
+                    <div class="dashboard-section">
+                        <h2 class="section-title">Client Account Management</h2>
+                        
+                        <div class="stat-card" style="margin-bottom: 30px;">
+                            <div style="display: flex; align-items: center; gap: 20px;">
+                                <div class="user-avatar" style="width: 80px; height: 80px; font-size: 28px;">
+                                    {% if user.is_authenticated %}
+                                        {{ user.username|slice:":1" }}{{ user.prenom|slice:":1" }}
+                                    {% else %}
+                                        GU
+                                    {% endif %}
+                                </div>
+                                <div>
+                                    {% if user.is_authenticated %}
+                                    <h3>{{ user.username }} {{ user.prenom }}</h3>
+                                    <p>Client since: {{ user.date_joined|date:"m/d/Y" }}</p>
+                                    {% else %}
+                                    <h3>Not logged in</h3>
+                                    <p>Please log in to see your information</p>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                        
+                        {% if user.is_authenticated %}
+                        <div class="orders-table-container">
+                            <table class="orders-table">
+                                <thead>
+                                    <tr>
+                                        <th colspan="2">Personal Information</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td style="width: 30%; font-weight: 600;">Full name</td>
+                                        <td>{{ user.username }} {{ user.prenom }}</td>
+                                    </tr>
+                                    <tr>
+                                        <td style="font-weight: 600;">Email</td>
+                                        <td>{{ user.email }}</td>
+                                    </tr>
+                                    <tr>
+                                        <td style="font-weight: 600;">Phone</td>
+                                        <td>{{ user.numero_tel|default:"Not provided" }}</td>
+                                    </tr>
+                                    <tr>
+                                        <td style="font-weight: 600;">Address</td>
+                                        <td>{{ user.adresse|default:"Not provided" }}</td>
+                                    </tr>
+                                    <tr>
+                                        <td style="font-weight: 600;">Registration date</td>
+                                        <td>{{ user.date_joined|date:"m/d/Y" }}</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        
+                        <div class="quick-actions" style="margin-top: 20px; display: flex; gap: 10px;">
+                          <a href="{% url 'edit_profile' %}" class="action-btn" style="padding: 10px 20px; display: inline-flex; align-items: center; gap: 5px;">
+                            <i class="fas fa-edit"></i> Edit Profile
+                        </a>
+                        </div>
+                        {% else %}
+                        <div class="stat-card" style="text-align: center; padding: 40px;">
+                            <h3 style="margin-bottom: 20px;">You are not logged in</h3>
+                            <p style="margin-bottom: 30px;">Please log in to access your profile</p>
+                            <a href="{% url 'login_user' %}" class="btn-logout" style="padding: 12px 30px;">
+                                <i class="fas fa-sign-in-alt"></i> Log in
+                            </a>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+                
+               <!-- Orders Page -->
+                <div class="page-content" id="orders-page">
+                    <div class="dashboard-section">
+                        <div class="section-header">
+                            <h2 class="section-title">My Orders</h2>
+                            <a href="{% url 'nouvelle_commande' %}" class="btn-logout" style="padding: 10px 20px;">
+                                <i class="fas fa-plus"></i> New Order
+                            </a>
+                        </div>
+
+                        <div class="orders-table-container">
+                            <div class="table-responsive">
+                               <table class="orders-table">
+    <thead>
+        <tr>
+            <th>Order #</th>
+            <th>Date</th>
+            <th>Service</th>
+            <th>Branch</th>
+            <th>Number of items</th> <!-- Nouvelle colonne -->
+            <th>Amount</th>
+            <th>Status/pay</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+   <tbody id="orders-table-body">
+    {% for data in commandes_data %}
+    {% with cmd=data.commande %}
+    <tr>
+        <td>#CMD-{{ cmd.id|stringformat:"03d" }}</td>
+        <td>{{ cmd.date_depot }} {{ cmd.heure_depot|time:"H:i" }}</td>
+        <td>{{ cmd.services }}</td>
+        <td>
+            {% if cmd.succursale %}
+                {{ cmd.succursale.nom }}
+            {% else %}
+                <span class="text-muted">Not defined</span>
+            {% endif %}
+        </td>
+        <td>{{ cmd.nbre_piece }}</td>
+        <td>€{{ cmd.montant|floatformat:2 }}</td>
+        <td>
+            <!-- Badge de statut de commande -->
+            {% if cmd.statut == "EN_ATTENTE" %}
+                <span class="badge badge-status badge-attente">⏳ {{ cmd.get_statut_display }}</span>
+            {% elif cmd.statut == "EN_COURS" %}
+                <span class="badge badge-status badge-cours">🔄 {{ cmd.get_statut_display }}</span>
+            {% elif cmd.statut == "TERMINEE" %}
+                <span class="badge badge-status badge-terminee">✅ {{ cmd.get_statut_display }}</span>
+            {% elif cmd.statut == "LIVREE" %}
+                <span class="badge badge-status badge-livree">🚚 {{ cmd.get_statut_display }}</span>
+            {% elif cmd.statut == "ANNULEE" %}
+                <span class="badge badge-status badge-annulee">❌ {{ cmd.get_statut_display }}</span>
+            {% else %}
+                <span class="badge badge-status badge-default">{{ cmd.get_statut_display }}</span>
+            {% endif %}
+            
+            <br>
+            
+            <!-- Badge de statut de paiement -->
+            {% if cmd.paiement %}
+                {% if cmd.paiement.statut == "PAID" or cmd.paiement.statut == "PAYE" %}
+                    <span class="badge badge-paiement badge-paid">💰 Paid</span>
+                {% elif cmd.paiement.statut == "PENDING" or cmd.paiement.statut == "EN_ATTENTE" %}
+                    <span class="badge badge-paiement badge-pending">⏳ Pending</span>
+                {% elif cmd.paiement.statut == "FAILED" or cmd.paiement.statut == "ECHOUE" %}
+                    <span class="badge badge-paiement badge-failed">❌ Failed</span>
+                {% elif cmd.paiement.statut == "PARTIEL" %}
+                    <span class="badge badge-paiement badge-partiel">⚡ Partial</span>
+                {% else %}
+                    <span class="badge badge-paiement badge-default">{{ cmd.paiement.statut }}</span>
+                {% endif %}
+            {% else %}
+                <span class="badge badge-paiement badge-notpaid">💳 Not paid</span>
+            {% endif %}
+        </td>
+        <td>
+            <div class="action-buttons">
+                <a href="{% url 'supprimer_commande' cmd.id %}" 
+                   class="btn btn-sm btn-danger" 
+                onclick="return confirm('Are you sure you want to delete this order?');"
+                   title="Supprimer">
+                    <i class="fas fa-trash"></i>
+                </a>
+                <!--
+             <a href="" 
+                class="btn btn-sm btn-primary ms-1" 
+                title="Modify">
+                <i class="fas fa-edit"></i>
+            </a>
+
+            -->
+            </div>
+        </td>
+    </tr>
+    {% endwith %}
+    {% empty %}
+    <tr>
+        <td colspan="8" class="text-center">No orders found</td>
+    </tr>
+    {% endfor %}
+</tbody>
+
+</table>
+
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- New Order Page -->
+                <div class="page-content" id="new-order-page">
+                    <div class="dashboard-section">
+                        <h2 class="section-title">New Order</h2>
+                        
+                       <form method="POST" action="{% url 'nouvelle_commande' %}">
+    {% csrf_token %}
+    
+    <!-- Branch Drop-off -->
+    <div class="stat-card" style="margin-bottom: 30px;">
+        <h3 style="margin-bottom: 20px;">Branch Drop-off</h3>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px;">
+            <div>
+                <label style="display: block; margin-bottom: 8px; font-weight: 600;">Branch</label>
+                <select name="succursale" style="width: 100%; padding: 12px; border-radius: var(--radius); border: 1px solid var(--border); background-color: var(--secondary); color: var(--text);" required>
+                    <option value="">Select a branch</option>
+                    {% for succursale in succursales %}
+                        <option value="{{ succursale.id }}">{{ succursale.nom }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div>
+                <label style="display: block; margin-bottom: 8px; font-weight: 600;">Drop-off date</label>
+                <input type="date" name="date_depot" style="width: 100%; padding: 12px; border-radius: var(--radius); border: 1px solid var(--border); background-color: var(--secondary); color: var(--text);" required>
+            </div>
+            <div>
+                <label style="display: block; margin-bottom: 8px; font-weight: 600;">Drop-off time</label>
+                <input type="time" name="heure_depot" style="width: 100%; padding: 12px; border-radius: var(--radius); border: 1px solid var(--border); background-color: var(--secondary); color: var(--text);" required>
+            </div>
+            <div>
+                <label style="display: block; margin-bottom: 8px; font-weight: 600;">Number of items</label>
+                <input type="number" name="nombre_pieces" min="1" style="width: 100%; padding: 12px; border-radius: var(--radius); border: 1px solid var(--border); background-color: var(--secondary); color: var(--text);" placeholder="e.g., 5" required>
+            </div>
+        </div>
+    </div>
+
+    <!-- Requested Services -->
+    <div class="stat-card" style="margin-bottom: 30px;">
+        <h3 style="margin-bottom: 20px;">Requested Services</h3>
+        <div class="services-grid" style="grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));">
+            <div class="service-card" style="cursor: pointer;" onclick="selectService(this, 'LAV')">
+                <div class="service-icon"><i class="fas fa-soap"></i></div>
+                <div class="service-name">Washing</div>
+                <div class="service-price">From €15</div>
+                <input type="checkbox" name="services" value="LAV" style="display: none;" class="service-checkbox">
+            </div>
+            <div class="service-card" style="cursor: pointer;" onclick="selectService(this, 'REP')">
+                <div class="service-icon"><i class="fas fa-vest"></i></div>
+                <div class="service-name">Ironing</div>
+                <div class="service-price">From €12</div>
+                <input type="checkbox" name="services" value="REP" style="display: none;" class="service-checkbox">
+            </div>
+            <div class="service-card" style="cursor: pointer;" onclick="selectService(this, 'EXP')">
+                <div class="service-icon"><i class="fas fa-bolt"></i></div>
+                <div class="service-name">Express</div>
+                <div class="service-price">From €25</div>
+                <input type="checkbox" name="services" value="EXP" style="display: none;" class="service-checkbox">
+            </div>
+            <div class="service-card" style="cursor: pointer;" onclick="selectService(this, 'SPEC')">
+                <div class="service-icon"><i class="fas fa-star"></i></div>
+                <div class="service-name">Special Cleaning</div>
+                <div class="service-price">From €30</div>
+                <input type="checkbox" name="services" value="SPEC" style="display: none;" class="service-checkbox">
+            </div>
+        </div>
+    </div>
+
+    <!-- Price Calculation -->
+    <div class="stat-card">
+        <h3 style="margin-bottom: 20px;">Price Calculation</h3>
+        <div style="text-align: center; padding: 20px;">
+            <div id="total-price" style="font-size: 36px; font-weight: 700; color: var(--accent); margin-bottom: 10px;">€0.00</div>
+            <p style="color: var(--text-secondary); margin-bottom: 20px;">Select services and number of items to calculate the price</p>
+            <button type="submit" class="btn-logout" style="padding: 12px 40px;">
+                <i class="fas fa-check-circle"></i> Confirm Order
+            </button>
+        </div>
+    </div>
+</form>
+
+                    </div>
+                </div>
+       <div class="page-content" id="tracking-page">
+    <div class="dashboard-section">
+        <h2 class="section-title">Real-time Tracking</h2>
+
+        {% for data in commandes_data %}
+        <div class="stat-card" style="margin-bottom: 30px;">
+            <h3 style="margin-bottom: 20px; text-align: center;">
+                Order Status #{{ data.commande.id }}
+            </h3>
+
+            <div style="display: flex; justify-content: space-between; position: relative; margin: 40px 0;">
+                <!-- Ligne de progression -->
+                <div style="position: absolute; top: 20px; left: 10%; right: 10%; height: 4px; background-color: var(--secondary); z-index: 1;"></div>
+                
+                <!-- Barre de progression dynamique -->
+                {% if data.commande.statut == 'ATTENTE_RECEPTION' %}
+                    <div style="position: absolute; top: 20px; left: 10%; width: 20%; height: 4px; background-color: var(--accent); z-index: 2;"></div>
+                {% elif data.commande.statut == 'RECU' or data.commande.statut == 'EN_COURS' %}
+                    <div style="position: absolute; top: 20px; left: 10%; width: 40%; height: 4px; background-color: var(--accent); z-index: 2;"></div>
+                {% elif data.commande.statut == 'TERMINE' %}
+                    <div style="position: absolute; top: 20px; left: 10%; width: 60%; height: 4px; background-color: var(--accent); z-index: 2;"></div>
+                {% elif data.commande.statut == 'LIVRE' %}
+                    <div style="position: absolute; top: 20px; left: 10%; width: 100%; height: 4px; background-color: var(--accent); z-index: 2;"></div>
+                {% else %}
+                    <div style="position: absolute; top: 20px; left: 10%; width: 0%; height: 4px; background-color: var(--accent); z-index: 2;"></div>
+                {% endif %}
+
+                <!-- Step 1: Waiting for reception -->
+                <div style="text-align: center; z-index: 3; width: 20%;">
+                    <div style="width: 40px; height: 40px; border-radius: 50%; 
+                                background-color: 
+                                {% if data.commande.statut == 'ATTENTE_RECEPTION' or data.commande.statut == 'RECU' or data.commande.statut == 'EN_COURS' or data.commande.statut == 'TERMINE' or data.commande.statut == 'LIVRE' %}
+                                    var(--accent)
+                                {% else %}
+                                    var(--secondary)
+                                {% endif %};
+                                color: white; display: flex; align-items: center; justify-content: center; margin: 0 auto 10px;">
+                        <i class="fas fa-hourglass-start"></i>
+                    </div>
+                    <div style="font-weight: 600;">Waiting for reception</div>
+                    <div style="font-size: 12px; color: var(--text-secondary);">
+                        {% if data.commande.statut == 'ATTENTE_RECEPTION' %}
+                            {{ data.commande.date_commande|date:"m/d H:i" }}
+                        {% else %}
+                            Est. TBD
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Step 2: Received -->
+                <div style="text-align: center; z-index: 3; width: 20%;">
+                    <div style="width: 40px; height: 40px; border-radius: 50%; 
+                                background-color: 
+                                {% if data.commande.statut == 'RECU' or data.commande.statut == 'EN_COURS' or data.commande.statut == 'TERMINE' or data.commande.statut == 'LIVRE' %}
+                                    var(--accent)
+                                {% else %}
+                                    var(--secondary)
+                                {% endif %};
+                                color: white; display: flex; align-items: center; justify-content: center; margin: 0 auto 10px;">
+                        <i class="fas fa-check"></i>
+                    </div>
+                    <div style="font-weight: 600;">Received</div>
+                    <div style="font-size: 12px; color: var(--text-secondary);">
+                        Est. TBD
+                    </div>
+                </div>
+
+                <!-- Step 3: In progress -->
+                <div style="text-align: center; z-index: 3; width: 20%;">
+                    <div style="width: 40px; height: 40px; border-radius: 50%; 
+                                background-color: 
+                                {% if data.commande.statut == 'EN_COURS' or data.commande.statut == 'TERMINE' or data.commande.statut == 'LIVRE' %}
+                                    var(--accent)
+                                {% else %}
+                                    var(--secondary)
+                                {% endif %};
+                                color: white; display: flex; align-items: center; justify-content: center; margin: 0 auto 10px;">
+                        <i class="fas fa-spinner"></i>
+                    </div>
+                    <div style="font-weight: 600;">In progress</div>
+                    <div style="font-size: 12px; color: var(--text-secondary);">
+                        Est. TBD
+                    </div>
+                </div>
+
+                <!-- Step 4: Completed -->
+                <div style="text-align: center; z-index: 3; width: 20%;">
+                    <div style="width: 40px; height: 40px; border-radius: 50%; 
+                                background-color: 
+                                {% if data.commande.statut == 'TERMINE' or data.commande.statut == 'LIVRE' %}
+                                    var(--accent)
+                                {% else %}
+                                    var(--secondary)
+                                {% endif %};
+                                color: white; display: flex; align-items: center; justify-content: center; margin: 0 auto 10px;">
+                        <i class="fas fa-check-double"></i>
+                    </div>
+                    <div style="font-weight: 600;">Completed</div>
+                    <div style="font-size: 12px; color: var(--text-secondary);">
+                        Est. TBD
+                    </div>
+                </div>
+
+                <!-- Step 5: Delivered -->
+                <div style="text-align: center; z-index: 3; width: 20%;">
+                    <div style="width: 40px; height: 40px; border-radius: 50%; 
+                                background-color: 
+                                {% if data.commande.statut == 'LIVRE' %}
+                                    var(--accent)
+                                {% else %}
+                                    var(--secondary)
+                                {% endif %};
+                                color: white; display: flex; align-items: center; justify-content: center; margin: 0 auto 10px;">
+                        <i class="fas fa-truck"></i>
+                    </div>
+                    <div style="font-weight: 600;">Delivered</div>
+                    <div style="font-size: 12px; color: var(--text-secondary);">
+                        Est. TBD
+                    </div>
+                </div>
+            </div>
+
+            <div style="text-align: center; margin-top: 30px;">
+                <p><i class="fas fa-bell" style="color: var(--accent);"></i> You will receive a notification at each status change</p>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+                
+                <!-- Invoices Page -->
+                <div class="page-content" id="invoices-page">
+                    <div class="dashboard-section">
+                        <div class="section-header">
+                            <h2 class="section-title">Invoices & Payments</h2>
+                        </div>
+                        
+                        {% if invoices %}
+                        <div class="orders-table-container">
+                            <table class="orders-table">
+                                <thead>
+                                    <tr>
+                                        <th>Invoice #</th>
+                                        <th>Order #</th>
+                                        <th>Date</th>
+                                        <th>Amount</th>
+                                        <th>Status</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                   {% for invoice in invoices %}
+                                    <tr>
+                                        <td>#{{ invoice.id }}</td>
+                                        <td>#{{ invoice.commande.id }}</td>
+                                        <td>{{ invoice.date_paiement|date:"m/d/Y" }}</td>
+                                        <td>€{{ invoice.montant }}</td>
+                                        <td>
+                                            {% if invoice.statut == 'PAID' %}
+                                            <span style="color: var(--success);">Paid</span>
+                                            {% else %}
+                                            <span style="color: var(--warning);">Pending</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            {% if invoice.statut != 'PAID' %}
+                                            <a href="" class="action-btn">Pay</a>
+                                            {% endif %}
+                                            <a href="" class="action-btn">PDF</a>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+
+                                </tbody>
+                            </table>
+                        </div>
+                        {% else %}
+                        <div class="stat-card" style="text-align: center; padding: 40px;">
+                            <h3 style="margin-bottom: 20px;">No invoices yet</h3>
+                            <p>Your invoices will appear here once you have completed orders</p>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+
+ <!-- Notifications Page -->
+<div class="page-content" id="notifications-page">
+    <div class="dashboard-section">
+        <div class="section-header">
+            <h2 class="section-title">Notifications</h2>
+            {% if request.user.notifications.exists %}
+         
+            {% endif %}
+        </div>
+
+        {% if request.user.notifications.exists %}
+        <div class="notifications-container">
+            {% for notification in request.user.notifications.all|dictsortreversed:"date_creation" %}
+            <div class="notification-item {% if not notification.lue %}new{% endif %}" id="notification-{{ notification.id }}">
+                <div class="notification-icon">
+                    {% if "order" in notification.message|lower %}
+                        {% if "new" in notification.message|lower or "received" in notification.message|lower %}
+                            <i class="fas fa-shopping-bag" style="color: #3b82f6;"></i>
+                        {% elif "in progress" in notification.message|lower %}
+                            <i class="fas fa-spinner" style="color: #f59e0b;"></i>
+                        {% elif "completed" in notification.message|lower %}
+                            <i class="fas fa-check-circle" style="color: #10b981;"></i>
+                        {% elif "delivered" in notification.message|lower %}
+                            <i class="fas fa-truck" style="color: #8b5cf6;"></i>
+                        {% elif "cancelled" in notification.message|lower %}
+                            <i class="fas fa-times-circle" style="color: #ef4444;"></i>
+                        {% else %}
+                            <i class="fas fa-box" style="color: #6b7280;"></i>
+                        {% endif %}
+                    
+                    {% elif "payment" in notification.message|lower or "invoice" in notification.message|lower %}
+                        {% if "paid" in notification.message|lower %}
+                            <i class="fas fa-credit-card" style="color: #10b981;"></i>
+                        {% elif "pending" in notification.message|lower %}
+                            <i class="fas fa-clock" style="color: #f59e0b;"></i>
+                        {% elif "failed" in notification.message|lower %}
+                            <i class="fas fa-exclamation-circle" style="color: #ef4444;"></i>
+                        {% else %}
+                            <i class="fas fa-file-invoice-dollar" style="color: #3b82f6;"></i>
+                        {% endif %}
+                    
+                    {% elif "message" in notification.message|lower or "chat" in notification.message|lower or "support" in notification.message|lower %}
+                        <i class="fas fa-comments" style="color: #8b5cf6;"></i>
+                    
+                    {% elif "branch" in notification.message|lower %}
+                        <i class="fas fa-store" style="color: #06b6d4;"></i>
+                    
+                    {% elif "profile" in notification.message|lower or "account" in notification.message|lower %}
+                        <i class="fas fa-user-cog" style="color: #6366f1;"></i>
+                    
+                    {% elif "system" in notification.message|lower or "update" in notification.message|lower %}
+                        <i class="fas fa-cog" style="color: #6b7280;"></i>
+                    
+                    {% elif "urgent" in notification.message|lower or "important" in notification.message|lower %}
+                        <i class="fas fa-exclamation-triangle" style="color: #ef4444;"></i>
+                    
+                    {% elif "information" in notification.message|lower or "info" in notification.message|lower %}
+                        <i class="fas fa-info-circle" style="color: #3b82f6;"></i>
+                    
+                    {% else %}
+                        <i class="fas fa-bell" style="color: {% if not notification.lue %}#ef4444{% else %}#6b7280{% endif %};"></i>
+                    {% endif %}
+                </div>
+                
+                <div class="notification-content">
+                    <div class="notification-header">
+                        <div class="notification-title">
+                            {% if not notification.lue %}
+                            <span class="new-badge">New</span>
+                            {% endif %}
+                            <span class="notification-type">
+                                {% if "order" in notification.message|lower %}Order
+                                {% elif "payment" in notification.message|lower %}Payment
+                                {% elif "message" in notification.message|lower %}Message
+                                {% elif "branch" in notification.message|lower %}Branch
+                                {% elif "profile" in notification.message|lower %}Profile
+                                {% elif "system" in notification.message|lower %}System
+                                {% elif "urgent" in notification.message|lower %}Urgent
+                                {% else %}Notification{% endif %}
+                            </span>
+                        </div>
+                        <button class="notification-mark-read" onclick="markAsRead({{ notification.id }})" title="Mark as read">
+                            <i class="fas fa-check {% if notification.lue %}read{% endif %}"></i>
+                        </button>
+                    </div>
+                    
+                    <p>{{ notification.message }}</p>
+                    
+                  <div class="notification-footer">
+    <div class="notification-time">
+        <i class="far fa-clock"></i> {{ notification.date_creation|date:"d/m/Y H:i" }}
+    </div>
+    {% if notification.commande %}
+    <a href="{% url 'order_detail' notification.commande.id %}" class="notification-action">
+        <i class="fas fa-eye"></i> View order
+    </a>
+    {% endif %}
+
+    <!-- Bouton Supprimer -->
+    <form method="post" action="{% url 'supprimer_notification' notification.id %}" class="d-inline">
+        {% csrf_token %}
+        <button type="submit" class="notification-action" style="border:none; background:none;" title="Delete Notification" onclick="return confirm('Are you sure you want to delete this notification?');">
+            <i class="fas fa-trash" style="color:#ef4444;"></i>
+        </button>
+    </form>
+</div>
+
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    
+        {% else %}
+        <div class="stat-card" style="text-align: center; padding: 40px;">
+            <div style="font-size: 60px; color: #cbd5e1; margin-bottom: 20px;">
+                <i class="far fa-bell-slash"></i>
+            </div>
+            <h3 style="margin-bottom: 10px; color: #64748b;">No notifications</h3>
+            <p style="color: #94a3b8;">You currently have no notifications.</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+            
+            <!-- Footer -->
+            <div class="dashboard-footer">
+                &copy; 2026 ESOFT Client Portal. All rights reserved. 
+            </div>
+        </div>
+    </div>
+
+   <script src="{% static 'js/client.js' %}">
+    <script src="{% static 'js/messages.js' %}">
+
+  
+</script>
+
+</body>
+</html>

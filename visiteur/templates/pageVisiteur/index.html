@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ESOFT - Laundry Management System</title>
+    <link rel="icon" type="image/x-icon" href="{% static 'img/logo.ico' %}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'css/index.css' %}">
+    <link rel="stylesheet" href="{% static 'css/messages.css' %}">
+    
+</head>
+<body>
+   <!-- Messages -->
+    {% if messages %}
+    <div class="messages-fixed-container" id="messagesContainer">
+        {% for message in messages %}
+        <div class="message-alert {{ message.tags }}" id="message-{{ forloop.counter }}">
+            <div class="message-content">
+                {{ message }}
+            </div>
+            <button type="button" class="message-close" onclick="closeMessage('message-{{ forloop.counter }}')">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+    <!-- Header -->
+    <header>
+        <div class="container header-content">
+            <div class="logo">
+                <div class="logo-container">
+                    <div class="logo-icon">
+                        <img src="{% static 'img/logo.ico' %}" alt="ESOFT Logo" width="50">
+                    </div>
+                </div>
+                <div class="logo-text">ESOFT</div>
+            </div>
+            
+            <nav class="nav-links">
+                <a href="#home" class="nav-link">
+                    <i class="fas fa-home"></i>
+                    <span>Home</span>
+                </a>
+                <a href="#features" class="nav-link">
+                    <i class="fas fa-star"></i>
+                    <span>Features</span>
+                </a>
+                <a href="#testimonials" class="nav-link">
+                    <i class="fas fa-comments"></i>
+                    <span>Testimonials</span>
+                </a>
+                <a href="#contact" class="nav-link">
+                    <i class="fas fa-envelope"></i>
+                    <span>Contact</span>
+                </a>
+                <a href="{% url 'login_user' %}" class="btn-login">
+                    <i class="fas fa-sign-in-alt"></i>
+                    <span>Login</span>
+                </a>
+            </nav>
+            
+            <div class="theme-toggle" id="themeToggle">
+                <i class="fas fa-sun"></i>
+                <i class="fas fa-moon"></i>
+            </div>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="hero" id="home">
+        <div class="container hero-content">
+            <div class="hero-text">
+                <h1>Multi-Branch <span class="highlight">Laundry Management</span></h1>
+                <p>A modern and responsive web platform to manage your laundry system with advanced features for staff, customers, and administrators.</p>
+                
+                <div class="cta-buttons">
+                    <a href="{% url 'signUp' %}" class="btn btn-primary">
+                        <i class="fas fa-rocket"></i> Start for Free
+                    </a>
+                    <a href="#testimonials" class="btn btn-secondary">
+                        <i class="fas fa-play-circle"></i> View Testimonials
+                    </a>
+                </div>
+            </div>
+            
+            <div class="hero-visual">
+                <div class="laundry-vector">
+                    <h3 class="vector-title">Laundry Services</h3>
+                    <div class="vector-icons">
+                        <div class="vector-icon">
+                            <i class="fas fa-tshirt"></i>
+                        </div>
+                        <div class="vector-icon">
+                            <i class="fas fa-wind"></i>
+                        </div>
+                        <div class="vector-icon">
+                            <i class="fas fa-temperature-high"></i>
+                        </div>
+                        <div class="vector-icon">
+                            <i class="fas fa-soap"></i>
+                        </div>
+                        <div class="vector-icon">
+                            <i class="fas fa-truck"></i>
+                        </div>
+                        <div class="vector-icon">
+                            <i class="fas fa-user-tie"></i>
+                        </div>
+                    </div>
+                    <div class="vector-stats">
+                        <div class="vector-stat">
+                            <div class="vector-stat-value">24h</div>
+                            <div class="vector-stat-label">Express Service</div>
+                        </div>
+                        <div class="vector-stat">
+                            <div class="vector-stat-value">99%</div>
+                            <div class="vector-stat-label">Satisfaction</div>
+                        </div>
+                        <div class="vector-stat">
+                            <div class="vector-stat-value">500+</div>
+                            <div class="vector-stat-label">Clients</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section class="features" id="features">
+        <div class="container">
+            <h2 class="section-title">Key Features</h2>
+            <p class="section-subtitle">Discover the key modules of our laundry management platform designed to optimize your operations.</p>
+            
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-clipboard-list"></i>
+                    </div>
+                    <h3 class="feature-title">Work Orders</h3>
+                    <p class="feature-desc">Create and manage customer orders with clothing tracking, selected services, and automatic amount calculation.</p>
+                </div>
+                
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-chart-line"></i>
+                    </div>
+                    <h3 class="feature-title">Operational Tracking</h3>
+                    <p class="feature-desc">Track each order through its statuses: Received → In Progress → Completed → Delivered in real time.</p>
+                </div>
+                
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-file-invoice-dollar"></i>
+                    </div>
+                    <h3 class="feature-title">Invoicing & Receipts</h3>
+                    <p class="feature-desc">Automatically generate invoices and tax receipts compliant with local regulations.</p>
+                </div>
+                
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-users"></i>
+                    </div>
+                    <h3 class="feature-title">Customer Management</h3>
+                    <p class="feature-desc">Centralize customer information with RNC numbers and complete order history.</p>
+                </div>
+                
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-chart-pie"></i>
+                    </div>
+                    <h3 class="feature-title">Detailed Reports</h3>
+                    <p class="feature-desc">Analyze performance, revenue, and trends with advanced statistics and charts.</p>
+                </div>
+                
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-code-branch"></i>
+                    </div>
+                    <h3 class="feature-title">Multi-Branch</h3>
+                    <p class="feature-desc">Manage multiple branches with independent settings: prices, schedules, employees, and printers.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Testimonials Section -->
+    <section class="testimonials" id="testimonials">
+        <div class="container">
+            <h2 class="section-title">Customer Testimonials</h2>
+            <p class="section-subtitle">Discover what our users say about our laundry management platform.</p>
+            
+            <div class="testimonials-container">
+                <div class="testimonials-wrapper">
+                    <!-- First set of testimonials -->
+                    <div class="testimonials-grid">
+                        <div class="testimonial-card">
+                            <div class="testimonial-header">
+                                <div class="testimonial-avatar">MJ</div>
+                                <div class="testimonial-info">
+                                    <h4>Marie Jacques</h4>
+                                    <p>Manager, Lavomatique Paris</p>
+                                </div>
+                            </div>
+                            <div class="testimonial-rating">
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                            </div>
+                            <p class="testimonial-text">
+                                "This platform has revolutionized the management of my laundry. Real-time order tracking and automated reports have saved me at least 10 hours per week."
+                            </p>
+                        </div>
+                        
+                        <div class="testimonial-card">
+                            <div class="testimonial-header">
+                                <div class="testimonial-avatar">TD</div>
+                                <div class="testimonial-info">
+                                    <h4>Thomas Dubois</h4>
+                                    <p>Owner, Clean & Press Lyon</p>
+                                </div>
+                            </div>
+                            <div class="testimonial-rating">
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star-half-alt"></i>
+                            </div>
+                            <p class="testimonial-text">
+                                "The multi-branch management is exceptional. We were able to open two new stores without increasing our administrative staff. An excellent return on investment."
+                            </p>
+                        </div>
+                    </div>
+                    
+                    <!-- Second set of testimonials -->
+                    <div class="testimonials-grid">
+                        <div class="testimonial-card">
+                            <div class="testimonial-header">
+                                <div class="testimonial-avatar">SM</div>
+                                <div class="testimonial-info">
+                                    <h4>Sophie Martin</h4>
+                                    <p>Director, Blanchisserie Pro Marseille</p>
+                                </div>
+                            </div>
+                            <div class="testimonial-rating">
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                            </div>
+                            <p class="testimonial-text">
+                                "Automatic invoicing and tax compliance have saved me a lot of trouble with the administration. The interface is intuitive and technical support is responsive."
+                            </p>
+                        </div>
+                        
+                        <div class="testimonial-card">
+                            <div class="testimonial-header">
+                                <div class="testimonial-avatar">PL</div>
+                                <div class="testimonial-info">
+                                    <h4>Pierre Lambert</h4>
+                                    <p>CEO, Express Laundry Group</p>
+                                </div>
+                            </div>
+                            <div class="testimonial-rating">
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                            </div>
+                            <p class="testimonial-text">
+                                "In 15 years in the business, this is the best system I have used. Integration with our printers and scanners was smooth. Our employees adopted it in just a few days."
+                            </p>
+                        </div>
+                    </div>
+                    
+                    <!-- Third set of testimonials (for scrolling) -->
+                    <div class="testimonials-grid">
+                        <div class="testimonial-card">
+                            <div class="testimonial-header">
+                                <div class="testimonial-avatar">AL</div>
+                                <div class="testimonial-info">
+                                    <h4>Amélie Leroy</h4>
+                                    <p>Manager, Pressing Moderne Lille</p>
+                                </div>
+                            </div>
+                            <div class="testimonial-rating">
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                            </div>
+                            <p class="testimonial-text">
+                                "Inventory and product management is impeccable. I can now track my consumables in real time and avoid stock shortages."
+                            </p>
+                        </div>
+                        
+                        <div class="testimonial-card">
+                            <div class="testimonial-header">
+                                <div class="testimonial-avatar">RG</div>
+                                <div class="testimonial-info">
+                                    <h4>Robert Garcia</h4>
+                                    <p>Director, Laundry Services Toulouse</p>
+                                </div>
+                            </div>
+                            <div class="testimonial-rating">
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star-half-alt"></i>
+                            </div>
+                            <p class="testimonial-text">
+                                "The reporting system allowed me to identify the most profitable services and optimize my pricing. My profits increased by 25% in 6 months."
+                            </p>
+                        </div>
+                    </div>
+                    
+                    <!-- Fourth set of testimonials (for scrolling) -->
+                    <div class="testimonials-grid">
+                        <div class="testimonial-card">
+                            <div class="testimonial-header">
+                                <div class="testimonial-avatar">CM</div>
+                                <div class="testimonial-info">
+                                    <h4>Caroline Moreau</h4>
+                                    <p>Owner, Clean Express Bordeaux</p>
+                                </div>
+                            </div>
+                            <div class="testimonial-rating">
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                            </div>
+                            <p class="testimonial-text">
+                                "Training was quick and effective. My team mastered the system in less than a day. Customer support is always available when we need it."
+                            </p>
+                        </div>
+                        
+                        <div class="testimonial-card">
+                            <div class="testimonial-header">
+                                <div class="testimonial-avatar">DL</div>
+                                <div class="testimonial-info">
+                                    <h4>David Laurent</h4>
+                                    <p>Manager, Premium Laundry Nice</p>
+                                </div>
+                            </div>
+                            <div class="testimonial-rating">
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                            </div>
+                            <p class="testimonial-text">
+                                "The mobile app for customers is a real plus. My customers can track their orders and receive notifications. Customer satisfaction has skyrocketed!"
+                            </p>
+                        </div>
+                    </div>
+                    
+                    <!-- Repeat for continuous scrolling -->
+                    <div class="testimonials-grid">
+                        <div class="testimonial-card">
+                            <div class="testimonial-header">
+                                <div class="testimonial-avatar">MJ</div>
+                                <div class="testimonial-info">
+                                    <h4>Marie Jacques</h4>
+                                    <p>Manager, Lavomatique Paris</p>
+                                </div>
+                            </div>
+                            <div class="testimonial-rating">
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                            </div>
+                            <p class="testimonial-text">
+                                "This platform has revolutionized the management of my laundry. Real-time order tracking and automated reports have saved me at least 10 hours per week."
+                            </p>
+                        </div>
+                        
+                        <div class="testimonial-card">
+                            <div class="testimonial-header">
+                                <div class="testimonial-avatar">TD</div>
+                                <div class="testimonial-info">
+                                    <h4>Thomas Dubois</h4>
+                                    <p>Owner, Clean & Press Lyon</p>
+                                </div>
+                            </div>
+                            <div class="testimonial-rating">
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star-half-alt"></i>
+                            </div>
+                            <p class="testimonial-text">
+                                "The multi-branch management is exceptional. We were able to open two new stores without increasing our administrative staff. An excellent return on investment."
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer id="contact">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-column">
+                    <div class="logo-icon">
+                        <img src="{% static 'img/logo.ico' %}" alt="ESOFT Logo" width="50">
+                    </div>
+                    <h3>ESOFT</h3>
+                    <p>Multi-branch laundry management platform with access control, detailed reports, and tax compliance.</p>
+                </div>
+                
+                <div class="footer-column">
+                    <h3>Product</h3>
+                    <ul class="footer-links">
+                        <li><a href="#features">Features</a></li>
+                        <li><a href="#pricing">Pricing</a></li>
+                        <li><a href="#">Documentation</a></li>
+                        <li><a href="#">Updates</a></li>
+                    </ul>
+                </div>
+                
+                <div class="footer-column">
+                    <h3>Company</h3>
+                    <ul class="footer-links">
+                        <li><a href="#">About</a></li>
+                        <li><a href="#">Blog</a></li>
+                        <li><a href="#">Careers</a></li>
+                        <li><a href="#contact">Contact</a></li>
+                    </ul>
+                </div>
+                
+                <div class="footer-column">
+                    <h3>Support</h3>
+                    <ul class="footer-links">
+                        <li><a href="#">Help Center</a></li>
+                        <li><a href="#">Forum</a></li>
+                        <li><a href="#">Phone: +33 1 23 45 67 89</a></li>
+                        <li><a href="#">Email: support@ESOFT.com</a></li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="copyright">
+                &copy; 2026 ESOFT. All rights reserved.
+            </div>
+        </div>
+    </footer>
+
+    <script src="{% static 'js/index.js' %}"></script>
+    <script src="{% static 'js/messages.js' %}"></script>
+
+    
+
+</body>
+</html>

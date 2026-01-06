@@ -1,0 +1,923 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="fr" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ESOFT - Production</title>
+    <link rel="icon" type="image/x-icon" href="{% static 'img/logo.ico' %}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{% static 'css/messages.css' %}">
+    <link rel="stylesheet" href="{% static 'css/pp.css' %}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+   
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- Sidebar -->
+        <div class="sidebar" id="sidebar">
+            <div class="logo-area">
+                <div class="logo-icon">
+                    <img src="{% static 'img/logo.ico' %}" alt="Logo ESOFT" width="30">
+                </div>
+                <div class="logo-text">ESOFT Production</div>
+                <div class="production-badge">PROD</div>
+            </div>
+            
+            <div class="user-profile">
+                <div class="user-avatar">
+                    {% if user.is_authenticated %}
+                        {{ user.username|slice:":1" }}{{ user.prenom|slice:":1" }}
+                    {% else %}
+                        OP
+                    {% endif %}
+                </div>
+                <div class="user-info">
+                    {% if user.is_authenticated %}
+                        <h3>{{ user.username }} {{ user.prenom }}</h3>
+                        <p>Personnel Production</p>
+                    {% else %}
+                        <h3>Opérateur Production</h3>
+                        <p>Non connecté</p>
+                    {% endif %}
+                    <select class="branch-selector" id="branchSelector">
+                        <option value="succursale-paris">Succursale Paris Centre</option>
+                        <option value="succursale-lyon">Succursale Lyon</option>
+                        <option value="succursale-marseille">Succursale Marseille</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="nav-menu">
+                <div class="nav-item active" data-page="dashboard">
+                    <i class="fas fa-tachometer-alt"></i>
+                    <span>Tableau de Bord</span>
+                </div>
+                
+                <div class="nav-category">Traitement</div>
+                
+                <div class="nav-item" data-page="orders-processing">
+                    <i class="fas fa-clipboard-list"></i>
+                    <span>Traitement Commandes</span>
+                    <span class="nav-badge">12</span>
+                </div>
+                
+                <div class="nav-item" data-page="washing">
+                    <i class="fas fa-soap"></i>
+                    <span>Zone Lavage</span>
+                </div>
+                
+                <div class="nav-item" data-page="ironing">
+                    <i class="fas fa-tshirt"></i>
+                    <span>Zone Repassage</span>
+                </div>
+                
+                <div class="nav-item" data-page="packaging">
+                    <i class="fas fa-box"></i>
+                    <span>Zone Préparation</span>
+                </div>
+                
+                <div class="nav-category">Contrôle</div>
+                
+                <div class="nav-item" data-page="machines">
+                    <i class="fas fa-industry"></i>
+                    <span>État Machines</span>
+                </div>
+                
+                <div class="nav-item" data-page="quality">
+                    <i class="fas fa-clipboard-check"></i>
+                    <span>Contrôle Qualité</span>
+                </div>
+                
+                <div class="nav-divider"></div>
+                
+                <div class="nav-item" data-page="settings">
+                    <i class="fas fa-cog"></i>
+                    <span>Paramètres</span>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Header -->
+            <div class="top-header">
+                <div class="mobile-menu-toggle" id="mobileMenuToggle">
+                    <i class="fas fa-bars"></i>
+                </div>
+                
+                <div class="page-title">
+                    <h1 id="branch-title">Succursale Paris Centre - Production</h1>
+                    <p>Heure: <span id="current-time">00:00</span> | <span id="connection-status" style="color: var(--success);">● En ligne</span></p>
+                </div>
+                
+                <div class="header-actions">
+                    <div class="theme-toggle" id="themeToggle">
+                        <i class="fas fa-sun"></i>
+                        <i class="fas fa-moon"></i>
+                    </div>
+                    
+                    {% if user.is_authenticated %}
+                    <a href="{% url 'logout' %}" class="btn-logout">
+                        <i class="fas fa-sign-out-alt"></i> Déconnexion
+                    </a>
+                    {% else %}
+                    <a href="{% url 'login' %}" class="btn-logout">
+                        <i class="fas fa-sign-in-alt"></i> Connexion
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <!-- Content Area -->
+            <div class="content-area">
+                <!-- Dashboard Page -->
+                <div class="page-content active" id="dashboard-page">
+                    <!-- Stats Cards -->
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-header">
+                                <div class="stat-info">
+                                    <h3>8</h3>
+                                    <p>En lavage</p>
+                                    <span class="stat-trend trend-up">+2 aujourd'hui</span>
+                                </div>
+                                <div class="stat-icon icon-washing">
+                                    <i class="fas fa-soap"></i>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="stat-card">
+                            <div class="stat-header">
+                                <div class="stat-info">
+                                    <h3>5</h3>
+                                    <p>En repassage</p>
+                                    <span class="stat-trend trend-up">+1 aujourd'hui</span>
+                                </div>
+                                <div class="stat-icon icon-ironing">
+                                    <i class="fas fa-tshirt"></i>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="stat-card">
+                            <div class="stat-header">
+                                <div class="stat-info">
+                                    <h3>3</h3>
+                                    <p>En préparation</p>
+                                    <span class="stat-trend trend-down">-2 cette semaine</span>
+                                </div>
+                                <div class="stat-icon icon-packing">
+                                    <i class="fas fa-box"></i>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="stat-card">
+                            <div class="stat-header">
+                                <div class="stat-info">
+                                    <h3>24</h3>
+                                    <p>Commandes terminées</p>
+                                    <span class="stat-trend trend-up">+8 ce mois</span>
+                                </div>
+                                <div class="stat-icon icon-completed">
+                                    <i class="fas fa-check-circle"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Quick Actions -->
+                    <div class="quick-actions">
+                        <div class="quick-action-btn" id="newOrderBtn">
+                            <i class="fas fa-plus-circle"></i>
+                            <span>Nouvelle Commande</span>
+                        </div>
+                        <div class="quick-action-btn" data-page="washing">
+                            <i class="fas fa-soap"></i>
+                            <span>Démarrer Lavage</span>
+                        </div>
+                        <div class="quick-action-btn" data-page="ironing">
+                            <i class="fas fa-tshirt"></i>
+                            <span>Démarrer Repassage</span>
+                        </div>
+                        <div class="quick-action-btn" data-page="packaging">
+                            <i class="fas fa-box"></i>
+                            <span>Préparer Commande</span>
+                        </div>
+                    </div>
+                    
+                    <!-- Commandes en attente -->
+                    <div class="table-container">
+                        <div class="table-header">
+                            <h3>Commandes à Traiter</h3>
+                            <div class="table-actions">
+                                <span class="btn" data-page="orders-processing">
+                                    <i class="fas fa-eye"></i> Voir toutes
+                                </span>
+                            </div>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Commande</th>
+                                        <th>Client</th>
+                                        <th>Service</th>
+                                        <th>Dépôt</th>
+                                        <th>Échéance</th>
+                                        <th>Statut</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td><strong>#12347</strong></td>
+                                        <td>M. Durand</td>
+                                        <td>Express</td>
+                                        <td>15/03 10:00</td>
+                                        <td>15/03 14:00</td>
+                                        <td><span class="status-badge status-washing">En lavage</span></td>
+                                        <td>
+                                            <button class="btn btn-primary" onclick="updateOrderStatus('12347', 'ironing')">
+                                                <i class="fas fa-arrow-right"></i> Repassage
+                                            </button>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>#12348</strong></td>
+                                        <td>Mme Lefevre</td>
+                                        <td>Standard</td>
+                                        <td>14/03 16:00</td>
+                                        <td>16/03 10:00</td>
+                                        <td><span class="status-badge status-ironing">En repassage</span></td>
+                                        <td>
+                                            <button class="btn btn-primary" onclick="updateOrderStatus('12348', 'packing')">
+                                                <i class="fas fa-arrow-right"></i> Préparation
+                                            </button>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>#12349</strong></td>
+                                        <td>M. Petit</td>
+                                        <td>Express</td>
+                                        <td>15/03 11:30</td>
+                                        <td>15/03 16:00</td>
+                                        <td><span class="status-badge status-pending">En attente</span></td>
+                                        <td>
+                                            <button class="btn btn-primary" onclick="updateOrderStatus('12349', 'washing')">
+                                                <i class="fas fa-play"></i> Démarrer
+                                            </button>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    
+                    <!-- Machines Status -->
+                    <div class="table-container">
+                        <div class="table-header">
+                            <h3>État des Machines</h3>
+                        </div>
+                        <div class="machine-status">
+                            <div class="machine-item">
+                                <div class="machine-icon machine-running">
+                                    <i class="fas fa-soap"></i>
+                                </div>
+                                <div class="machine-info">
+                                    <h4>Laveuse #1</h4>
+                                    <p>En fonctionnement</p>
+                                    <p style="font-size: 10px;">Cycle: 45 min restantes</p>
+                                </div>
+                            </div>
+                            
+                            <div class="machine-item">
+                                <div class="machine-icon machine-idle">
+                                    <i class="fas fa-soap"></i>
+                                </div>
+                                <div class="machine-info">
+                                    <h4>Laveuse #2</h4>
+                                    <p>En attente</p>
+                                    <p style="font-size: 10px;">Prête à l'emploi</p>
+                                </div>
+                            </div>
+                            
+                            <div class="machine-item">
+                                <div class="machine-icon machine-running">
+                                    <i class="fas fa-tshirt"></i>
+                                </div>
+                                <div class="machine-info">
+                                    <h4>Repasseuse #1</h4>
+                                    <p>En fonctionnement</p>
+                                    <p style="font-size: 10px;">Température: 180°C</p>
+                                </div>
+                            </div>
+                            
+                            <div class="machine-item">
+                                <div class="machine-icon machine-maintenance">
+                                    <i class="fas fa-tools"></i>
+                                </div>
+                                <div class="machine-info">
+                                    <h4>Sécheuse #1</h4>
+                                    <p>Maintenance</p>
+                                    <p style="font-size: 10px;">Retour: 16/03</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Orders Processing Page -->
+                <div class="page-content" id="orders-processing-page">
+                    <div class="table-container">
+                        <div class="table-header">
+                            <h3>Traitement des Commandes</h3>
+                            <div class="table-actions">
+                                <button class="btn btn-primary" id="scanOrderBtn">
+                                    <i class="fas fa-barcode"></i> Scanner Commande
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <!-- Filtres -->
+                        <div style="display: flex; gap: 15px; margin: 20px; flex-wrap: wrap;">
+                            <button class="btn btn-primary">Toutes</button>
+                            <button class="btn">En attente (5)</button>
+                            <button class="btn">En lavage (8)</button>
+                            <button class="btn">En repassage (5)</button>
+                            <button class="btn">En préparation (3)</button>
+                            <button class="btn">À livrer (12)</button>
+                        </div>
+                        
+                        <!-- Liste des commandes -->
+                        <div class="processing-cards" style="padding: 20px;">
+                            <!-- Commande 1 -->
+                            <div class="process-card">
+                                <div class="process-header">
+                                    <div>
+                                        <div class="process-title">Commande #12347</div>
+                                        <div class="process-subtitle">Client: M. Durand</div>
+                                    </div>
+                                    <span class="status-badge status-washing">En lavage</span>
+                                </div>
+                                
+                                <div style="margin: 15px 0;">
+                                    <div style="display: flex; justify-content: space-between; margin-bottom: 5px;">
+                                        <span>Service:</span>
+                                        <span style="font-weight: 600;">Express</span>
+                                    </div>
+                                    <div style="display: flex; justify-content: space-between; margin-bottom: 5px;">
+                                        <span>Dépôt:</span>
+                                        <span>15/03 10:00</span>
+                                    </div>
+                                    <div style="display: flex; justify-content: space-between; margin-bottom: 5px;">
+                                        <span>Échéance:</span>
+                                        <span style="color: var(--danger);">15/03 14:00</span>
+                                    </div>
+                                    <div style="display: flex; justify-content: space-between;">
+                                        <span>Articles:</span>
+                                        <span>5 vêtements</span>
+                                    </div>
+                                </div>
+                                
+                                <div class="progress-bar">
+                                    <div class="progress-fill" style="width: 60%;"></div>
+                                </div>
+                                <div style="text-align: center; margin-top: 5px; font-size: 12px; color: var(--text-secondary);">
+                                    Lavage: 60% | Repassage: 0% | Préparation: 0%
+                                </div>
+                                
+                                <div class="process-actions">
+                                    <button class="btn btn-primary" onclick="updateOrderStatus('12347', 'ironing')">
+                                        <i class="fas fa-tshirt"></i> Passer au repassage
+                                    </button>
+                                    <button class="btn" onclick="showOrderDetails('12347')">
+                                        <i class="fas fa-eye"></i> Détails
+                                    </button>
+                                </div>
+                            </div>
+                            
+                            <!-- Commande 2 -->
+                            <div class="process-card">
+                                <div class="process-header">
+                                    <div>
+                                        <div class="process-title">Commande #12348</div>
+                                        <div class="process-subtitle">Client: Mme Lefevre</div>
+                                    </div>
+                                    <span class="status-badge status-ironing">En repassage</span>
+                                </div>
+                                
+                                <div style="margin: 15px 0;">
+                                    <div style="display: flex; justify-content: space-between; margin-bottom: 5px;">
+                                        <span>Service:</span>
+                                        <span style="font-weight: 600;">Standard</span>
+                                    </div>
+                                    <div style="display: flex; justify-content: space-between; margin-bottom: 5px;">
+                                        <span>Dépôt:</span>
+                                        <span>14/03 16:00</span>
+                                    </div>
+                                    <div style="display: flex; justify-content: space-between; margin-bottom: 5px;">
+                                        <span>Échéance:</span>
+                                        <span>16/03 10:00</span>
+                                    </div>
+                                    <div style="display: flex; justify-content: space-between;">
+                                        <span>Articles:</span>
+                                        <span>8 vêtements</span>
+                                    </div>
+                                </div>
+                                
+                                <div class="progress-bar">
+                                    <div class="progress-fill" style="width: 80%;"></div>
+                                </div>
+                                <div style="text-align: center; margin-top: 5px; font-size: 12px; color: var(--text-secondary);">
+                                    Lavage: 100% | Repassage: 80% | Préparation: 0%
+                                </div>
+                                
+                                <div class="process-actions">
+                                    <button class="btn btn-primary" onclick="updateOrderStatus('12348', 'packing')">
+                                        <i class="fas fa-box"></i> Passer à la préparation
+                                    </button>
+                                    <button class="btn" onclick="showOrderDetails('12348')">
+                                        <i class="fas fa-eye"></i> Détails
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Washing Page -->
+                <div class="page-content" id="washing-page">
+                    <div class="table-container">
+                        <div class="table-header">
+                            <h3>Zone de Lavage</h3>
+                            <div class="table-actions">
+                                <button class="btn btn-primary" id="startWashingBtn">
+                                    <i class="fas fa-play"></i> Nouveau Cycle
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <!-- Machines de lavage -->
+                        <div style="padding: 20px;">
+                            <h3 style="margin-bottom: 20px;">Machines Disponibles</h3>
+                            <div class="machine-status">
+                                <div class="machine-item">
+                                    <div class="machine-icon machine-running">
+                                        <i class="fas fa-soap"></i>
+                                    </div>
+                                    <div class="machine-info">
+                                        <h4>Laveuse #1</h4>
+                                        <p>Cycle en cours</p>
+                                        <div style="display: flex; align-items: center; gap: 10px; margin-top: 5px;">
+                                            <div style="flex: 1; height: 6px; background-color: var(--border); border-radius: 3px; overflow: hidden;">
+                                                <div style="width: 60%; height: 100%; background: var(--gradient);"></div>
+                                            </div>
+                                            <span style="font-size: 12px;">45 min</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="machine-item">
+                                    <div class="machine-icon machine-idle">
+                                        <i class="fas fa-soap"></i>
+                                    </div>
+                                    <div class="machine-info">
+                                        <h4>Laveuse #2</h4>
+                                        <p>Disponible</p>
+                                        <button class="btn btn-primary" style="margin-top: 10px; width: 100%;" onclick="assignToMachine('washing', 'Laveuse #2')">
+                                            <i class="fas fa-plus"></i> Assigner commande
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Commandes en lavage -->
+                        <div style="padding: 0 20px 20px;">
+                            <h3 style="margin-bottom: 20px;">Commandes en Lavage</h3>
+                            <div class="table-responsive">
+                                <table class="data-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Commande</th>
+                                            <th>Machine</th>
+                                            <th>Début</th>
+                                            <th>Fin estimée</th>
+                                            <th>Type lavage</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td><strong>#12347</strong></td>
+                                            <td>Laveuse #1</td>
+                                            <td>15/03 13:00</td>
+                                            <td>15/03 13:45</td>
+                                            <td>Délicat</td>
+                                            <td>
+                                                <button class="btn btn-success" onclick="completeWashing('12347')">
+                                                    <i class="fas fa-check"></i> Terminer
+                                                </button>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Ironing Page -->
+                <div class="page-content" id="ironing-page">
+                    <div class="table-container">
+                        <div class="table-header">
+                            <h3>Zone de Repassage</h3>
+                            <div class="table-actions">
+                                <button class="btn btn-primary" id="startIroningBtn">
+                                    <i class="fas fa-play"></i> Nouveau Repassage
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <!-- Postes de repassage -->
+                        <div style="padding: 20px;">
+                            <h3 style="margin-bottom: 20px;">Postes Disponibles</h3>
+                            <div class="machine-status">
+                                <div class="machine-item">
+                                    <div class="machine-icon machine-running">
+                                        <i class="fas fa-tshirt"></i>
+                                    </div>
+                                    <div class="machine-info">
+                                        <h4>Poste #1</h4>
+                                        <p>En repassage</p>
+                                        <div style="display: flex; align-items: center; gap: 10px; margin-top: 5px;">
+                                            <div style="flex: 1; height: 6px; background-color: var(--border); border-radius: 3px; overflow: hidden;">
+                                                <div style="width: 80%; height: 100%; background: var(--gradient);"></div>
+                                            </div>
+                                            <span style="font-size: 12px;">15 min</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="machine-item">
+                                    <div class="machine-icon machine-idle">
+                                        <i class="fas fa-tshirt"></i>
+                                    </div>
+                                    <div class="machine-info">
+                                        <h4>Poste #2</h4>
+                                        <p>Disponible</p>
+                                        <button class="btn btn-primary" style="margin-top: 10px; width: 100%;" onclick="assignToMachine('ironing', 'Poste #2')">
+                                            <i class="fas fa-plus"></i> Assigner commande
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Commandes en repassage -->
+                        <div style="padding: 0 20px 20px;">
+                            <h3 style="margin-bottom: 20px;">Commandes en Repassage</h3>
+                            <div class="table-responsive">
+                                <table class="data-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Commande</th>
+                                            <th>Poste</th>
+                                            <th>Début</th>
+                                            <th>Articles</th>
+                                            <th>Progression</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td><strong>#12348</strong></td>
+                                            <td>Poste #1</td>
+                                            <td>15/03 13:30</td>
+                                            <td>8/10</td>
+                                            <td>
+                                                <div style="display: flex; align-items: center; gap: 10px;">
+                                                    <div style="width: 100px; height: 6px; background-color: var(--border); border-radius: 3px; overflow: hidden;">
+                                                        <div style="width: 80%; height: 100%; background: var(--gradient);"></div>
+                                                    </div>
+                                                    <span style="font-size: 12px;">80%</span>
+                                                </div>
+                                            </td>
+                                            <td>
+                                                <button class="btn btn-success" onclick="completeIroning('12348')">
+                                                    <i class="fas fa-check"></i> Terminer
+                                                </button>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Packaging Page -->
+                <div class="page-content" id="packaging-page">
+                    <div class="table-container">
+                        <div class="table-header">
+                            <h3>Zone de Préparation</h3>
+                            <div class="table-actions">
+                                <button class="btn btn-primary" id="startPackingBtn">
+                                    <i class="fas fa-play"></i> Nouvelle Préparation
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <!-- Commandes à préparer -->
+                        <div style="padding: 20px;">
+                            <h3 style="margin-bottom: 20px;">Commandes à Préparer</h3>
+                            <div class="processing-cards">
+                                <div class="process-card">
+                                    <div class="process-header">
+                                        <div>
+                                            <div class="process-title">Commande #12346</div>
+                                            <div class="process-subtitle">Client: M. Martin</div>
+                                        </div>
+                                        <span class="status-badge status-packing">À préparer</span>
+                                    </div>
+                                    
+                                    <div style="margin: 15px 0;">
+                                        <div style="margin-bottom: 10px;">
+                                            <div style="font-weight: 600; margin-bottom: 5px;">Articles:</div>
+                                            <ul style="padding-left: 20px; color: var(--text-secondary);">
+                                                <li>3 chemises</li>
+                                                <li>2 pantalons</li>
+                                                <li>1 veste</li>
+                                            </ul>
+                                        </div>
+                                        <div style="display: flex; justify-content: space-between;">
+                                            <span>Instructions:</span>
+                                            <span style="color: var(--accent);">Suspendre chemises</span>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="process-actions">
+                                        <button class="btn btn-primary" onclick="startPacking('12346')">
+                                            <i class="fas fa-box-open"></i> Démarrer préparation
+                                        </button>
+                                        <button class="btn">
+                                            <i class="fas fa-print"></i> Étiquette
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Commandes en préparation -->
+                        <div style="padding: 0 20px 20px;">
+                            <h3 style="margin-bottom: 20px;">Commandes en Préparation</h3>
+                            <div class="table-responsive">
+                                <table class="data-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Commande</th>
+                                            <th>Client</th>
+                                            <th>Articles</th>
+                                            <th>Début</th>
+                                            <th>État</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td><strong>#12345</strong></td>
+                                            <td>M. Robert</td>
+                                            <td>5/5 préparés</td>
+                                            <td>15/03 12:45</td>
+                                            <td><span class="status-badge status-packing">En cours</span></td>
+                                            <td>
+                                                <button class="btn btn-success" onclick="completePacking('12345')">
+                                                    <i class="fas fa-check"></i> Terminer
+                                                </button>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Machines Page -->
+                <div class="page-content" id="machines-page">
+                    <div class="table-container">
+                        <div class="table-header">
+                            <h3>État des Machines</h3>
+                            <div class="table-actions">
+                                <button class="btn btn-primary" id="reportIssueBtn">
+                                    <i class="fas fa-exclamation-triangle"></i> Signaler problème
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <!-- Toutes les machines -->
+                        <div class="machine-status" style="padding: 20px;">
+                            <div class="machine-item">
+                                <div class="machine-icon machine-running">
+                                    <i class="fas fa-soap"></i>
+                                </div>
+                                <div class="machine-info">
+                                    <h4>Laveuse #1</h4>
+                                    <p>En fonctionnement</p>
+                                    <div style="display: flex; gap: 10px; margin-top: 10px;">
+                                        <button class="btn" style="font-size: 12px; padding: 5px 10px;">
+                                            <i class="fas fa-pause"></i> Pause
+                                        </button>
+                                        <button class="btn" style="font-size: 12px; padding: 5px 10px;">
+                                            <i class="fas fa-tools"></i> Maintenance
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="machine-item">
+                                <div class="machine-icon machine-idle">
+                                    <i class="fas fa-soap"></i>
+                                </div>
+                                <div class="machine-info">
+                                    <h4>Laveuse #2</h4>
+                                    <p>En attente</p>
+                                    <div style="display: flex; gap: 10px; margin-top: 10px;">
+                                        <button class="btn" style="font-size: 12px; padding: 5px 10px;">
+                                            <i class="fas fa-play"></i> Démarrer
+                                        </button>
+                                        <button class="btn" style="font-size: 12px; padding: 5px 10px;">
+                                            <i class="fas fa-tools"></i> Maintenance
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Quality Control Page -->
+                <div class="page-content" id="quality-page">
+                    <div class="table-container">
+                        <div class="table-header">
+                            <h3>Contrôle Qualité</h3>
+                            <div class="table-actions">
+                                <button class="btn btn-primary" id="newQualityCheckBtn">
+                                    <i class="fas fa-clipboard-check"></i> Nouveau contrôle
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <!-- Contrôles en attente -->
+                        <div class="processing-cards" style="padding: 20px;">
+                            <div class="process-card">
+                                <div class="process-header">
+                                    <div>
+                                        <div class="process-title">Commande #12345</div>
+                                        <div class="process-subtitle">Préparée par: Jean D.</div>
+                                    </div>
+                                    <span class="status-badge status-pending">À contrôler</span>
+                                </div>
+                                
+                                <div style="margin: 15px 0;">
+                                    <div style="margin-bottom: 10px;">
+                                        <div style="font-weight: 600; margin-bottom: 5px;">Points de contrôle:</div>
+                                        <ul style="padding-left: 20px; color: var(--text-secondary);">
+                                            <li>Propreté des vêtements</li>
+                                            <li>Repassage correct</li>
+                                            <li>Emballage adapté</li>
+                                            <li>Étiquetage correct</li>
+                                        </ul>
+                                    </div>
+                                </div>
+                                
+                                <div class="process-actions">
+                                    <button class="btn btn-primary" onclick="startQualityCheck('12345')">
+                                        <i class="fas fa-clipboard-check"></i> Démarrer contrôle
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Settings Page -->
+                <div class="page-content" id="settings-page">
+                    <div class="table-container">
+                        <div class="table-header">
+                            <h3>Paramètres Production</h3>
+                        </div>
+                        <div style="padding: 30px;">
+                            <!-- Paramètres utilisateur -->
+                            <div style="margin-bottom: 30px;">
+                                <h3 style="margin-bottom: 20px;">Profil Utilisateur</h3>
+                                <div class="form-group">
+                                    <label>Poste</label>
+                                    <select class="form-control">
+                                        <option>Opérateur lavage</option>
+                                        <option>Opérateur repassage</option>
+                                        <option>Préparateur commandes</option>
+                                        <option>Contrôleur qualité</option>
+                                        <option>Superviseur production</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label>Plage horaire</label>
+                                    <select class="form-control">
+                                        <option>Matin (6h-14h)</option>
+                                        <option>Après-midi (14h-22h)</option>
+                                        <option>Nuit (22h-6h)</option>
+                                    </select>
+                                </div>
+                            </div>
+                            
+                            <!-- Paramètres de production -->
+                            <div>
+                                <h3 style="margin-bottom: 20px;">Paramètres de Production</h3>
+                                <div style="display: grid; gap: 15px;">
+                                    <div style="display: flex; justify-content: space-between; align-items: center; padding: 15px; background-color: var(--secondary); border-radius: var(--radius);">
+                                        <div>
+                                            <div style="font-weight: 600;">Notifications nouvelles commandes</div>
+                                            <div style="font-size: 14px; color: var(--text-secondary);">Alerte pour les nouvelles commandes arrivées</div>
+                                        </div>
+                                        <label class="toggle-switch">
+                                            <input type="checkbox" checked>
+                                            <span class="toggle-slider"></span>
+                                        </label>
+                                    </div>
+                                    
+                                    <div style="display: flex; justify-content: space-between; align-items: center; padding: 15px; background-color: var(--secondary); border-radius: var(--radius);">
+                                        <div>
+                                            <div style="font-weight: 600;">Alertes retards</div>
+                                            <div style="font-size: 14px; color: var(--text-secondary);">Notifications pour commandes en retard</div>
+                                        </div>
+                                        <label class="toggle-switch">
+                                            <input type="checkbox" checked>
+                                            <span class="toggle-slider"></span>
+                                        </label>
+                                    </div>
+                                </div>
+                                
+                                <button class="btn-logout" style="width: 100%; margin-top: 20px;">
+                                    <i class="fas fa-save"></i> Enregistrer les paramètres
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Footer -->
+            <div class="dashboard-footer">
+                &copy; 2024 ESOFT Production - Succursale: <span id="current-branch">Paris Centre</span>
+                | <span id="connection-status-footer" style="color: var(--success);">● Connecté</span>
+                | Commandes traitées aujourd'hui: <span id="orders-processed">15</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal pour nouvelle commande -->
+    <div class="modal-overlay" id="newOrderModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3>Nouvelle Commande</h3>
+                <button class="modal-close" onclick="hideModal('newOrderModal')">&times;</button>
+            </div>
+            <div class="form-group">
+                <label>Numéro de commande *</label>
+                <input type="text" class="form-control" id="orderNumber" placeholder="ex: #12350">
+            </div>
+            <div class="form-group">
+                <label>Client</label>
+                <input type="text" class="form-control" placeholder="Nom du client">
+            </div>
+            <div class="form-group">
+                <label>Type de service</label>
+                <select class="form-control">
+                    <option>Express (4h)</option>
+                    <option>Standard (24h)</option>
+                    <option>Economique (48h)</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Nombre d'articles</label>
+                <input type="number" class="form-control" value="1" min="1">
+            </div>
+            <div class="form-group">
+                <label>Instructions spéciales</label>
+                <textarea class="form-control" rows="3" placeholder="Notes pour le traitement..."></textarea>
+            </div>
+            <button class="btn btn-primary" style="width: 100%;" onclick="createNewOrder()">
+                <i class="fas fa-plus"></i> Créer la commande
+            </button>
+        </div>
+    </div>
+
+    <script src="{% static 'js/pp.js' %}">
+      
+    </script>
+</body>
+</html>

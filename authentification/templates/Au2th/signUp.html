@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registration - ESOFT</title>
+    <link rel="icon" type="image/x-icon" href="{% static 'img/logo.ico' %}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{% static 'css/signUp.css' %}">
+    <link rel="stylesheet" href="{% static 'css/message.css' %}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+       
+    </style>
+</head>
+<body>
+    <!-- Split Container -->
+    <div class="split-container">
+        <!-- Info Panel (Left) -->
+        <div class="info-panel">
+            <!-- Back Button -->
+            <button class="btn-retour" id="btnRetour">
+                <i class="fas fa-arrow-left"></i>
+                <span>Back</span>
+            </button>
+            
+            <!-- Theme Toggle -->
+            <div class="theme-toggle" id="themeToggle">
+                <i class="fas fa-sun"></i>
+                <i class="fas fa-moon"></i>
+            </div>
+            
+            <div class="platform-intro">
+                <h1 class="platform-title">
+                    Join our <span class="highlight">Community</span>
+                </h1>
+                
+                <p class="platform-description">
+                    Create your account in a few clicks and access all the advanced laundry management features. Manage your orders, track deliveries, and simplify your daily routine.
+                </p>
+                
+                <div class="features-list">
+                    <div class="feature-item">
+                        <div class="feature-icon">
+                            <i class="fas fa-user-plus"></i>
+                        </div>
+                        <div class="feature-content">
+                            <h3>Quick Registration</h3>
+                            <p>Fill out the form in less than 2 minutes and start using the platform immediately.</p>
+                        </div>
+                    </div>
+                    
+                    <div class="feature-item">
+                        <div class="feature-icon">
+                            <i class="fas fa-shield-alt"></i>
+                        </div>
+                        <div class="feature-content">
+                            <h3>Maximum Security</h3>
+                            <p>Your data is encrypted and protected. We strictly comply with GDPR and respect your privacy.</p>
+                        </div>
+                    </div>
+                    
+                    <div class="feature-item">
+                        <div class="feature-icon">
+                            <i class="fas fa-headset"></i>
+                        </div>
+                        <div class="feature-content">
+                            <h3>Dedicated Support</h3>
+                            <p>Our team is available 7 days a week to assist you with getting started on the platform.</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="stats-container">
+                    <div class="stat-item">
+                        <div class="stat-value">2 min</div>
+                        <div class="stat-label">Average registration</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value">100%</div>
+                        <div class="stat-label">Data secured</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value">24/7</div>
+                        <div class="stat-label">Support available</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Register Panel (Right) -->
+        <div class="register-panel">
+            <div class="register-container">
+                <div class="register-card">
+                    <!-- Register Header -->
+                    <div class="register-header">
+                        <div class="register-logo">
+                                <img src="{% static 'img/logo.ico' %}" alt="ESOFT Logo" width="50">
+                            <div class="register-logo-text">ESOFT</div>
+                        </div>
+                        <h1 class="register-title">Create Your Account</h1>
+                        <p class="register-subtitle">Join our laundry management platform</p>
+                    </div>
+                    
+                    <!-- Messages -->
+                    <div class="message message-error" id="errorMessage" style="display: none;">
+                        <i class="fas fa-exclamation-circle"></i>
+                        <span id="errorText">Please correct the errors in the form.</span>
+                    </div>
+                    
+                    <div class="message message-success" id="successMessage" style="display: none;">
+                        <i class="fas fa-check-circle"></i>
+                        <span id="successText">Account created successfully!</span>
+                    </div>
+                    
+                    <!-- Register Form -->
+                    <form id="registerForm" method="POST" action="{% url 'signUp' %}">
+                        {% if messages %}
+                        <div class="messages-container">
+                            {% for message in messages %}
+                            <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                                {{ message }}
+                                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                            </div>
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+                            {% csrf_token %}
+
+                        <!-- First Name and Last Name -->
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="prenom" class="form-label required">First Name</label>
+                                <div class="input-group">
+                                    <i class="fas fa-user input-icon"></i>
+                                    <input type="text" id="prenom" name="prenom" class="form-input" placeholder="Your first name" required>
+                                </div>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="nom" class="form-label required">Last Name</label>
+                                <div class="input-group">
+                                    <i class="fas fa-user input-icon"></i>
+                                    <input type="text" id="nom" name="nom" class="form-input" placeholder="Your last name" required>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Email -->
+                        <div class="form-group">
+                            <label for="email" class="form-label required">Email Address</label>
+                            <div class="input-group">
+                                <i class="fas fa-envelope input-icon"></i>
+                                <input type="email" id="email" name="email" class="form-input" placeholder="your@email.com" required>
+                            </div>
+                        </div>
+                        
+                        <!-- Phone -->
+                        <div class="form-group">
+                            <label for="telephone" class="form-label required">Phone Number</label>
+                            <div class="input-group">
+                                <i class="fas fa-phone input-icon"></i>
+                                <input type="tel" id="telephone" class="form-input" name="telephone" placeholder="+33 1 23 45 67 89" required>
+                            </div>
+                        </div>
+                        
+                        <!-- Password -->
+                        <div class="form-group">
+                            <label for="password" class="form-label required">Password</label>
+                            <div class="input-group">
+                                <i class="fas fa-lock input-icon"></i>
+                                <input type="password" id="password" class="form-input" name="password" placeholder="Create a secure password" required>
+                                <button type="button" class="password-toggle" id="passwordToggle">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                            </div>
+                            <div class="password-strength">
+                                <div class="password-strength-bar" id="passwordStrengthBar"></div>
+                            </div>
+                            <div class="strength-text" id="passwordStrengthText">Password strength</div>
+                        </div>
+                        
+                        <!-- Confirm Password -->
+                        <div class="form-group">
+                            <label for="confirmPassword" class="form-label required">Confirm Password</label>
+                            <div class="input-group">
+                                <i class="fas fa-lock input-icon"></i>
+                                <input type="password" id="confirmPassword" name="confirmPassword" class="form-input" placeholder="Re-enter your password" required>
+                                <button type="button" class="password-toggle" id="confirmPasswordToggle">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <!-- Address (Optional) -->
+                        <div class="form-group">
+                            <label for="adresse" class="form-label optional">Address</label>
+                            <div class="input-group">
+                                <i class="fas fa-home input-icon"></i>
+                                <input type="text" id="adresse" class="form-input" name="adresse" placeholder="Your complete address (optional)">
+                            </div>
+                        </div>
+                        
+                        <!-- Terms and Conditions -->
+                        <div class="terms-group">
+                            <div class="checkbox-group">
+                                <input type="checkbox" id="terms" class="checkbox-input" name="terms" required>
+                                <label for="terms" class="checkbox-label">
+                                    I accept the <a href="#">terms of service</a> and <a href="#">privacy policy</a>. I understand that my email address will be used as my main login identifier and must be unique.
+                                </label>
+                            </div>
+                        </div>
+                        
+                        <!-- Registration Button -->
+                        <button type="submit" class="btn btn-primary" id="submitBtn">
+                            <i class="fas fa-user-plus"></i> Create My Account
+                        </button>
+                    </form>
+                    
+                    <!-- Login Link -->
+                    <div class="login-link">
+                        Already have an account? <a href="{% url 'login_user' %}">Log In</a>
+                    </div>
+                </div>
+                
+                <div class="register-footer">
+                    <p>© 2026 ESOFT. All rights reserved. <a href="#">Privacy Policy</a></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="{% static 'js/signUp.js' %}">
+      
+    </script>
+</body>
+</html>

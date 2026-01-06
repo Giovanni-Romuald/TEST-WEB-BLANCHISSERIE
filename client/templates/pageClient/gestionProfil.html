@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ESOFT Client - My Profile</title>
+    <link rel="icon" type="image/x-icon" href="{% static 'img/logo.ico' %}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{% static 'css/profil.css' %}">
+    <link rel="stylesheet" href="{% static 'css/messages.css' %}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+       
+    </style>
+</head>
+<body>
+    <!-- Conteneur pour les messages - position fixe en haut -->
+    {% if messages %}
+    <div class="messages-container">
+        {% for message in messages %}
+        <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+    
+    <div class="profile-container">
+        <!-- Header -->
+        <div class="profile-header">
+            <div class="logo-area">
+            
+        <div class="logo-text">
+            {% if request.user.privilege == 'AD' %}
+                ESOFT Admin
+            {% elif request.user.privilege == 'RS' %}
+                ESOFT Responsable
+            {% elif request.user.privilege == 'CO' %}
+                ESOFT Comptable
+            {% elif request.user.privilege == 'PP' %}
+                ESOFT Production
+            {% elif request.user.privilege == 'SC' %}
+                ESOFT Service Client
+            {% elif request.user.privilege == 'CL' %}
+                ESOFT Client
+            {% elif request.user.privilege == 'AS' %}
+                ESOFT SuperAdmin
+            {% else %}
+                ESOFT
+            {% endif %}
+        </div>
+            </div>
+            
+            <div class="header-actions">
+                <div class="theme-toggle" id="themeToggle">
+                    <i class="fas fa-sun"></i>
+                    <i class="fas fa-moon"></i>
+                </div>
+                
+                {% if user.is_authenticated %}
+                <a href="{% url 'logout' %}" class="btn-logout">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </a>
+                {% else %}
+                <a href="{% url 'login_user' %}" class="btn-logout">
+                    <i class="fas fa-sign-in-alt"></i> Login
+                </a>
+                {% endif %}
+            </div>
+        </div>
+        
+        <!-- Main Profile Content -->
+        <div class="profile-main">
+            <!-- Sidebar -->
+            <div class="profile-sidebar">
+                <div class="user-avatar-large">
+                    {% if user.is_authenticated %}
+                        {{ user.username|slice:":1" }}{{ user.prenom|slice:":1" }}
+                    {% else %}
+                        GU
+                    {% endif %}
+                </div>
+               
+                
+                <div class="user-info-sidebar">
+                    {% if user.is_authenticated %}
+                    <h2>{{ user.username }} {{ user.prenom }}</h2>
+                <p>
+                    {% if request.user.privilege == 'AD' %}
+                        ESOFT Admin
+                    {% elif request.user.privilege == 'RS' %}
+                        ESOFT Responsable
+                    {% elif request.user.privilege == 'CO' %}
+                        ESOFT Comptable
+                    {% elif request.user.privilege == 'PP' %}
+                        ESOFT Production
+                    {% elif request.user.privilege == 'SC' %}
+                        ESOFT Service Client
+                    {% elif request.user.privilege == 'CL' %}
+                        ESOFT Client
+                    {% elif request.user.privilege == 'AS' %}
+                        ESOFT SuperAdmin
+                    {% else %}
+                        ESOFT
+                    {% endif %}
+                </p>
+                    <p>Member since: {{ user.date_joined|date:"d/m/Y" }}</p>
+                    {% else %}
+                    <h2>Guest</h2>
+                    <p>Not logged in</p>
+                    {% endif %}
+                </div>
+                
+                
+                
+                <div class="profile-nav">
+                    <div class="profile-nav-item active" data-section="personal">
+                        <i class="fas fa-user"></i>
+                        <span>Personal Information</span>
+                    </div>
+                
+                    <div class="profile-nav-item" data-section="security">
+                        <i class="fas fa-shield-alt"></i>
+                        <span>Security</span>
+                    </div>
+                 
+                </div>
+            </div>
+            
+            <!-- Main Content -->
+            <div class="profile-content">
+                <!-- Personal Information Section -->
+                <div class="profile-section active" id="personal-section">
+                    <h2 class="section-title">Personal Information</h2>
+                    
+                    {% if user.is_authenticated %}
+                    <div class="profile-info-card">
+                        <div class="info-grid">
+                            <div class="info-item">
+                                <div class="info-label">Full Name</div>
+                                <div class="info-value" id="display-name">{{ user.username }} {{ user.prenom }}</div>
+                            </div>
+                            <div class="info-item">
+                                <div class="info-label">Email</div>
+                                <div class="info-value" id="display-email">{{ user.email }}</div>
+                            </div>
+                            <div class="info-item">
+                                <div class="info-label">Phone</div>
+                                <div class="info-value" id="display-phone">{{ user.numero_tel|default:"Not provided" }}</div>
+                            </div>
+                            <div class="info-item">
+                                <div class="info-label">Address</div>
+                                <div class="info-value" id="display-address">{{ user.adresse|default:"Not provided" }}</div>
+                            </div>
+                            <div class="info-item">
+                                <div class="info-label">Registration Date</div>
+                                <div class="info-value">{{ user.date_joined|date:"d/m/Y" }}</div>
+                            </div>
+                            <div class="info-item">
+                                <div class="info-label">Last Login</div>
+                                <div class="info-value">{{ user.last_login|date:"d/m/Y H:i"|default:"Never" }}</div>
+                            </div>
+                        </div>
+                        
+                        <button class="btn-primary" id="edit-profile-btn">
+                            <i class="fas fa-edit"></i> Edit Profile
+                        </button>
+
+                        <button class="btn-primary" id="delete-account-btn" onclick="confirmDeleteAccount()">
+                            <i class="fas fa-trash-alt"></i> Delete Account
+                        </button>
+
+                        
+                        <!-- Edit Form -->
+                        <div class="edit-form" id="edit-profile-form">
+                            <form id="profile-form" method="POST" action="{% url 'edit_profile' %}">
+                                {% csrf_token %}
+                                <div class="form-group">
+                                    <label for="name">Full Name</label>
+                                    <input type="text" id="name" name="name" value="{{ user.username }} {{ user.prenom }}">
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label for="email">Email</label>
+                                    <input type="email" id="email" name="email" value="{{ user.email }}">
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label for="phone">Phone</label>
+                                    <input type="tel" id="phone" name="phone" value="{{ user.numero_tel|default:"" }}">
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label for="address">Address</label>
+                                    <textarea id="address" name="address" rows="3">{{ user.adresse|default:"" }}</textarea>
+                                </div>
+                                
+                                <div class="form-actions">
+                                    <button type="submit" class="btn-primary">Save Changes</button>
+                                    <button type="button" class="btn-secondary" id="cancel-edit">Cancel</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                    {% else %}
+                    <div class="profile-info-card" style="text-align: center; padding: 60px 30px;">
+                        <h3 style="margin-bottom: 20px;">You are not logged in</h3>
+                        <p style="margin-bottom: 30px; color: var(--text-secondary);">Please log in to access your profile</p>
+                        <a href="{% url 'login_user' %}" class="btn-primary" style="display: inline-block;">
+                            <i class="fas fa-sign-in-alt"></i> Log In
+                        </a>
+                    </div>
+                    {% endif %}
+                </div>
+                
+                <!-- Security Section -->
+                <div class="profile-section" id="security-section">
+                    <h2 class="section-title">Account Security</h2>
+                    
+                    <div class="security-items">
+                        <div class="security-item">
+                            <div class="security-info">
+                                <h4>Password</h4>
+                                <p>Last changed 30 days ago</p>
+                            </div>
+                            <button class="btn-secondary" id="change-password-btn">
+                                <i class="fas fa-lock"></i> Change
+                            </button>
+                        </div>
+                    
+                    <!-- Change Password Form -->
+                    <div class="edit-form" id="change-password-form" style="margin-top: 30px;">
+                        <h3 style="margin-bottom: 20px;">Change Password</h3>
+                        <form id="password-form" method="POST" action="{% url 'change_password' %}">
+                            {% csrf_token %}
+                            <div class="form-group">
+                                <label for="current-password">Current Password</label>
+                                <input type="password" id="current-password" name="current-password">
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="new-password">New Password</label>
+                                <input type="password" id="new-password" name="new-password">
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="confirm-password">Confirm New Password</label>
+                                <input type="password" id="confirm-password" name="confirm-password">
+                            </div>
+                            
+                            <div class="form-actions">
+                                <button type="submit" class="btn-primary">Update Password</button>
+                                <button type="button" class="btn-secondary" id="cancel-password">Cancel</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+                
+                
+                <!-- History Section -->
+                <!-- Add your history section content here -->
+        </div>
+        
+        <!-- Footer -->
+        <div class="profile-footer">
+            &copy; 2026 ESOFT Client Portal. All rights reserved. 
+            <a href="#" style="color: var(--accent); margin: 0 10px;">Privacy Policy</a> | 
+            <a href="#" style="color: var(--accent); margin: 0 10px;">Terms of Use</a> |
+            <a href="#" style="color: var(--accent); margin: 0 10px;">Support</a>
+        </div>
+    </div>
+
+    <script src="{% static 'js/profil.js' %}"></script>
+    
+</body>
+</html>

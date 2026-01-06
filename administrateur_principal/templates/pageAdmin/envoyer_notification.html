@@ -1,0 +1,38 @@
+{% extends "pageAdmin/base.html" %}
+{% block content %}
+<div class="container mt-5">
+    <h2>Send Notification</h2>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert 
+                {% if message.tags == 'error' %}alert-danger
+                {% elif message.tags == 'success' %}alert-success
+                {% else %}alert-info{% endif %}" role="alert">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <form method="post" action="{% url 'envoyer_notification' %}">
+        {% csrf_token %}
+
+        <div class="mb-3">
+            <label for="privilege" class="form-label">Send to</label>
+            <select name="privilege" id="privilege" class="form-select" required>
+                {% for code, label in privileges %}
+                    <option value="{{ code }}">{{ label }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="mb-3">
+            <label for="message" class="form-label">Message</label>
+            <textarea name="message" id="message" class="form-control" rows="4" required></textarea>
+        </div>
+
+        <button type="submit" class="btn btn-success">Send</button>
+        <a href="{% url 'page_admin' %}" class="btn btn-secondary">Cancel</a>
+    </form>
+</div>
+{% endblock %}

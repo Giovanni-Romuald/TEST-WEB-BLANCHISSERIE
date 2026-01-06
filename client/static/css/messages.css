@@ -1,0 +1,182 @@
+/* =========================================
+   STYLES POUR LES MESSAGES DE NOTIFICATION
+   ========================================= */
+
+/* Conteneur principal fixe */
+.messages-fixed-container {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    z-index: 9999;
+    max-width: 400px;
+    width: 90%;
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    pointer-events: none;
+}
+
+/* Alerte de message individuelle */
+.message-alert {
+    position: relative;
+    padding: 16px 20px;
+    border-radius: 10px;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.15);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    animation: slideInRight 0.4s ease forwards;
+    pointer-events: auto;
+    overflow: hidden;
+    border-left: 5px solid;
+    transition: transform 0.3s ease, opacity 0.3s ease;
+}
+
+.message-alert:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+}
+
+/* Contenu du message */
+.message-content {
+    flex: 1;
+    padding-right: 10px;
+    font-size: 15px;
+    line-height: 1.5;
+}
+
+/* Bouton de fermeture */
+.message-close {
+    background: rgba(0, 0, 0, 0.1);
+    border: none;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background 0.2s ease;
+    flex-shrink: 0;
+    color: inherit;
+    font-size: 14px;
+}
+
+.message-close:hover {
+    background: rgba(0, 0, 0, 0.2);
+}
+
+/* Animation de sortie */
+.message-alert.closing {
+    animation: slideOutRight 0.4s ease forwards;
+}
+
+/* Types de messages (tags Django) */
+.message-alert.success {
+    background-color: #f0f9f0;
+    border-left-color: #28a745;
+    color: #155724;
+}
+
+.message-alert.error {
+    background-color: #fdf3f3;
+    border-left-color: #dc3545;
+    color: #721c24;
+}
+
+.message-alert.warning {
+    background-color: #fff9e6;
+    border-left-color: #ffc107;
+    color: #856404;
+}
+
+.message-alert.info {
+    background-color: #e8f4fd;
+    border-left-color: #17a2b8;
+    color: #0c5460;
+}
+
+/* Tags alternatifs (au cas où) */
+.message-alert.debug {
+    background-color: #f8f9fa;
+    border-left-color: #6c757d;
+    color: #383d41;
+}
+
+/* Barre de progression (optionnelle) */
+.message-alert::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    height: 3px;
+    width: 100%;
+    background: linear-gradient(90deg, rgba(0,0,0,0.1), rgba(0,0,0,0.05));
+    transform: scaleX(1);
+    transform-origin: left;
+    transition: transform 5s linear;
+}
+
+.message-alert.auto-close::after {
+    transform: scaleX(0);
+}
+
+/* Animations */
+@keyframes slideInRight {
+    from {
+        transform: translateX(100%);
+        opacity: 0;
+    }
+    to {
+        transform: translateX(0);
+        opacity: 1;
+    }
+}
+
+@keyframes slideOutRight {
+    from {
+        transform: translateX(0);
+        opacity: 1;
+    }
+    to {
+        transform: translateX(100%);
+        opacity: 0;
+    }
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .messages-fixed-container {
+        top: 10px;
+        right: 10px;
+        left: 10px;
+        max-width: none;
+        width: auto;
+    }
+    
+    .message-alert {
+        padding: 14px 16px;
+    }
+    
+    .message-content {
+        font-size: 14px;
+    }
+}
+
+/* Pour les écrans très petits */
+@media (max-width: 480px) {
+    .messages-fixed-container {
+        top: 5px;
+        right: 5px;
+        left: 5px;
+    }
+    
+    .message-alert {
+        padding: 12px 14px;
+    }
+    
+    .message-close {
+        width: 26px;
+        height: 26px;
+    }
+}

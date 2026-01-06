@@ -1,0 +1,758 @@
+ :root {
+            /* Couleurs mode clair */
+            --light-primary: #ffffff;
+            --light-secondary: #f8f9fa;
+            --light-accent: #4f46e5;
+            --light-text: #1f2937;
+            --light-text-secondary: #6b7280;
+            --light-card: #ffffff;
+            --light-border: #e5e7eb;
+            --light-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --light-gradient-light: linear-gradient(135deg, rgba(103, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
+            
+            /* Couleurs mode sombre */
+            --dark-primary: #121826;
+            --dark-secondary: #1f2937;
+            --dark-accent: #818cf8;
+            --dark-text: #f9fafb;
+            --dark-text-secondary: #d1d5db;
+            --dark-card: #1f2937;
+            --dark-border: #374151;
+            --dark-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --dark-gradient-light: linear-gradient(135deg, rgba(103, 126, 234, 0.15) 0%, rgba(118, 75, 162, 0.15) 100%);
+            
+            /* Variables dynamiques */
+            --primary: var(--light-primary);
+            --secondary: var(--light-secondary);
+            --accent: var(--light-accent);
+            --text: var(--light-text);
+            --text-secondary: var(--light-text-secondary);
+            --card: var(--light-card);
+            --border: var(--light-border);
+            --gradient: var(--light-gradient);
+            --gradient-light: var(--light-gradient-light);
+            
+            --transition: all 0.3s ease;
+            --shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            --shadow-lg: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+            --radius: 10px;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--primary);
+            color: var(--text);
+            line-height: 1.6;
+            transition: var(--transition);
+            min-height: 100vh;
+        }
+        
+        h1, h2, h3, h4 {
+            font-family: 'Poppins', sans-serif;
+            font-weight: 600;
+            line-height: 1.2;
+        }
+        
+        a {
+            text-decoration: none;
+            color: inherit;
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        
+        /* Bouton Retour */
+        .btn-retour {
+            background-color: var(--secondary);
+            border: 1px solid var(--border);
+            padding: 12px 20px;
+            border-radius: var(--radius);
+            font-weight: 500;
+            transition: var(--transition);
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 15px;
+            color: var(--text);
+            margin-bottom: 30px;
+            height: auto;
+        }
+        
+        .btn-retour:hover {
+            background-color: var(--accent);
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: var(--shadow);
+        }
+        
+        .theme-toggle {
+            background-color: var(--secondary);
+            border: 1px solid var(--border);
+            width: 60px;
+            height: 30px;
+            border-radius: 50px;
+            position: relative;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 8px;
+            transition: var(--transition);
+            position: absolute;
+            top: 30px;
+            right: 30px;
+        }
+        
+        .theme-toggle i {
+            font-size: 14px;
+            z-index: 2;
+        }
+        
+        .theme-toggle .fa-sun {
+            color: #f59e0b;
+        }
+        
+        .theme-toggle .fa-moon {
+            color: #4b5563;
+        }
+        
+        .theme-toggle::after {
+            content: '';
+            position: absolute;
+            width: 24px;
+            height: 24px;
+            background-color: var(--accent);
+            border-radius: 50%;
+            left: 4px;
+            transition: var(--transition);
+        }
+        
+        .dark-mode .theme-toggle::after {
+            transform: translateX(30px);
+        }
+        
+        /* Split Layout */
+        .split-container {
+            display: flex;
+            min-height: 100vh;
+            align-items: stretch;
+        }
+        
+       .info-panel {
+        flex: 1.2;
+        background: var(--gradient-light);
+        padding: 30px 40px; /* Réduisez le padding vertical */
+        display: flex;
+        flex-direction: column;
+        border-right: 1px solid var(--border);
+        position: relative;
+        overflow-y: auto;
+}
+        
+        .register-panel {
+            flex: 0.8;
+            padding: 60px 40px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            overflow-y: auto;
+        }
+        
+        /* Info Panel Styles */
+        .platform-intro {
+            max-width: 600px;
+            margin: 0 auto;
+            width: 100%;
+        }
+        
+        .platform-title {
+            font-size: 32px;
+            margin-bottom: 20px;
+            line-height: 1.3;
+        }
+        
+        .highlight {
+            background: var(--gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .platform-description {
+            color: var(--text-secondary);
+            margin-bottom: 40px;
+            font-size: 16px;
+            line-height: 1.7;
+        }
+        
+        .features-list {
+            margin-bottom: 50px;
+        }
+        
+        .feature-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+        
+        .feature-icon {
+            width: 44px;
+            height: 44px;
+            background: var(--gradient);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 18px;
+            flex-shrink: 0;
+        }
+        
+        .feature-content h3 {
+            font-size: 18px;
+            margin-bottom: 6px;
+        }
+        
+        .feature-content p {
+            color: var(--text-secondary);
+            font-size: 14px;
+            line-height: 1.6;
+        }
+        
+        .stats-container {
+            display: flex;
+            gap: 25px;
+            margin-top: 30px;
+            flex-wrap: nowrap;
+            justify-content: space-between;
+        }
+        
+        .stat-item {
+            text-align: center;
+            flex: 1;
+            min-width: 80px;
+        }
+        
+        .stat-value {
+            font-size: 24px;
+            font-weight: 700;
+            background: var(--gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            line-height: 1;
+        }
+        
+        .stat-label {
+            font-size: 14px;
+            color: var(--text-secondary);
+            margin-top: 5px;
+        }
+        
+        /* Register Panel Styles */
+        .register-container {
+            max-width: 500px;
+            margin: 0 auto;
+            width: 100%;
+        }
+        
+        .register-card {
+            background-color: var(--card);
+            border-radius: var(--radius);
+            padding: 40px 35px;
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow-lg);
+            transition: var(--transition);
+            animation: fadeIn 0.5s ease-out;
+            width: 100%;
+        }
+        
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .register-header {
+            text-align: center;
+            margin-bottom: 32px;
+        }
+        
+        .register-logo {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+        
+        .register-logo-icon {
+            width: 40px;
+            height: 40px;
+            background: var(--gradient);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 20px;
+            flex-shrink: 0;
+        }
+        
+        .register-logo-icon img {
+            width: 24px;
+            height: 24px;
+            object-fit: contain;
+        }
+        
+        .register-logo-text {
+            font-size: 24px;
+            font-weight: 700;
+            background: var(--gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .register-title {
+            font-size: 22px;
+            margin-bottom: 8px;
+        }
+        
+        .register-subtitle {
+            color: var(--text-secondary);
+            font-size: 14px;
+            margin-bottom: 10px;
+        }
+        
+        /* Form Styles */
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-row {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .form-row .form-group {
+            flex: 1;
+            margin-bottom: 0;
+        }
+        
+        .form-label {
+            display: block;
+            font-size: 14px;
+            font-weight: 500;
+            margin-bottom: 8px;
+            color: var(--text);
+        }
+        
+        .required::after {
+            content: " *";
+            color: #ef4444;
+        }
+        
+        .optional::after {
+            content: " (optionnel)";
+            color: var(--text-secondary);
+            font-weight: normal;
+        }
+        
+        .input-group {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+        
+        .input-icon {
+            position: absolute;
+            left: 14px;
+            color: var(--text-secondary);
+            font-size: 16px;
+        }
+        
+        .form-input {
+            width: 100%;
+            padding: 14px 14px 14px 42px;
+            background-color: var(--primary);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            font-family: 'Inter', sans-serif;
+            font-size: 15px;
+            color: var(--text);
+            transition: var(--transition);
+            height: 48px;
+        }
+        
+        .form-input:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+        }
+        
+        .password-toggle {
+            position: absolute;
+            right: 14px;
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            cursor: pointer;
+            font-size: 16px;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 30px;
+            height: 30px;
+        }
+        
+        .password-toggle:hover {
+            color: var(--accent);
+        }
+        
+        /* Password strength indicator */
+        .password-strength {
+            margin-top: 8px;
+            height: 4px;
+            background-color: var(--border);
+            border-radius: 2px;
+            overflow: hidden;
+        }
+        
+        .password-strength-bar {
+            height: 100%;
+            width: 0%;
+            border-radius: 2px;
+            transition: var(--transition);
+        }
+        
+        .strength-weak {
+            background-color: #ef4444;
+            width: 33%;
+        }
+        
+        .strength-medium {
+            background-color: #f59e0b;
+            width: 66%;
+        }
+        
+        .strength-strong {
+            background-color: #10b981;
+            width: 100%;
+        }
+        
+        .strength-text {
+            font-size: 12px;
+            color: var(--text-secondary);
+            margin-top: 4px;
+        }
+        
+        /* Terms and conditions */
+        .terms-group {
+            margin: 25px 0;
+            padding: 18px;
+            background-color: var(--secondary);
+            border-radius: var(--radius);
+            border: 1px solid var(--border);
+        }
+        
+        .checkbox-group {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+        }
+        
+        .checkbox-input {
+            width: 18px;
+            height: 18px;
+            accent-color: var(--accent);
+            cursor: pointer;
+            margin-top: 2px;
+            flex-shrink: 0;
+        }
+        
+        .checkbox-label {
+            font-size: 14px;
+            color: var(--text);
+            cursor: pointer;
+            line-height: 1.5;
+        }
+        
+        .checkbox-label a {
+            color: var(--accent);
+            font-weight: 500;
+            transition: var(--transition);
+        }
+        
+        .checkbox-label a:hover {
+            text-decoration: underline;
+        }
+        
+        /* Buttons */
+        .btn {
+            padding: 16px 32px;
+            border-radius: var(--radius);
+            font-weight: 600;
+            transition: var(--transition);
+            cursor: pointer;
+            border: none;
+            font-family: 'Inter', sans-serif;
+            font-size: 16px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            width: 100%;
+            height: 52px;
+        }
+        
+        .btn-primary {
+            background: var(--gradient);
+            color: white;
+            box-shadow: var(--shadow);
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+        }
+        
+        .btn-primary:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        
+        /* Divider */
+        .divider {
+            display: flex;
+            align-items: center;
+            margin: 20px 0;
+        }
+        
+        .divider-line {
+            flex-grow: 1;
+            height: 1px;
+            background-color: var(--border);
+        }
+        
+        .divider-text {
+            padding: 0 12px;
+            color: var(--text-secondary);
+            font-size: 13px;
+        }
+        
+        /* Login link */
+        .login-link {
+            text-align: center;
+            margin-top: 24px;
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+        
+        .login-link a {
+            color: var(--accent);
+            font-weight: 600;
+            transition: var(--transition);
+        }
+        
+        .login-link a:hover {
+            text-decoration: underline;
+        }
+        
+        /* Messages */
+        .message {
+            padding: 14px 16px;
+            border-radius: var(--radius);
+            margin-bottom: 20px;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .message-error {
+            background-color: rgba(239, 68, 68, 0.1);
+            color: #dc2626;
+            border: 1px solid rgba(239, 68, 68, 0.2);
+        }
+        
+        .message-success {
+            background-color: rgba(16, 185, 129, 0.1);
+            color: #059669;
+            border: 1px solid rgba(16, 185, 129, 0.2);
+        }
+        
+        /* Footer */
+        .register-footer {
+            text-align: center;
+            margin-top: 25px;
+            padding-top: 20px;
+            border-top: 1px solid var(--border);
+            color: var(--text-secondary);
+            font-size: 13px;
+        }
+        
+        .register-footer a {
+            color: var(--accent);
+            transition: var(--transition);
+        }
+        
+        .register-footer a:hover {
+            text-decoration: underline;
+        }
+        
+        /* Responsive */
+        @media (max-width: 1200px) {
+            .register-container {
+                max-width: 450px;
+            }
+            
+            .stats-container {
+                flex-wrap: wrap;
+            }
+        }
+        
+        @media (max-width: 992px) {
+            .split-container {
+                flex-direction: column;
+                padding-left: 0;
+                padding-right: 0;
+            }
+            
+            .info-panel {
+                padding: 40px 30px;
+                border-right: none;
+                border-bottom: 1px solid var(--border);
+            }
+            
+            .register-panel {
+                padding: 40px 30px;
+            }
+            
+            .platform-intro {
+                max-width: 100%;
+            }
+            
+            .register-container {
+                max-width: 550px;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .register-card {
+                padding: 30px 25px;
+            }
+            
+            .platform-title {
+                font-size: 28px;
+            }
+            
+            .register-logo-text {
+                font-size: 22px;
+            }
+            
+            .register-title {
+                font-size: 20px;
+            }
+            
+            .form-row {
+                flex-direction: column;
+                gap: 20px;
+            }
+            
+            .stats-container {
+                flex-wrap: wrap;
+                justify-content: center;
+                gap: 20px;
+            }
+            
+            .stat-item {
+                min-width: 70px;
+            }
+            
+            .stat-value {
+                font-size: 22px;
+            }
+            
+            .btn-retour span {
+                display: none;
+            }
+            
+            .btn-retour {
+                padding: 10px;
+                font-size: 18px;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .register-card {
+                padding: 25px 20px;
+            }
+            
+            .info-panel, .register-panel {
+                padding: 30px 20px;
+            }
+            
+            .feature-item {
+                flex-direction: row;
+                align-items: flex-start;
+            }
+            
+            .register-logo {
+                gap: 8px;
+            }
+            
+            .register-logo-text {
+                font-size: 20px;
+            }
+            
+            .theme-toggle {
+                top: 20px;
+                right: 20px;
+            }
+            
+            .btn-retour {
+                padding: 8px;
+                font-size: 16px;
+            }
+        }
+        
+        @media (max-width: 360px) {
+            .register-card {
+                padding: 20px 15px;
+            }
+            
+            .register-logo-text {
+                font-size: 18px;
+            }
+            
+            .register-title {
+                font-size: 18px;
+            }
+            
+            .theme-toggle {
+                top: 15px;
+                right: 15px;
+            }
+        }

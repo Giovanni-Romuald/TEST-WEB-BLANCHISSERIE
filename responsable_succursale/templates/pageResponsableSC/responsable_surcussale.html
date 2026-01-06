@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ESOFT - Branch Manager</title>
+    <link rel="icon" type="image/x-icon" href="{% static 'img/logo.ico' %}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{% static 'css/homeClient.css' %}">
+    <link rel="stylesheet" href="{% static 'css/rs.css' %}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+      
+    </style>
+</head>
+<body>
+     {% if messages %}
+    <div class="messages-fixed-container" id="messagesContainer">
+        {% for message in messages %}
+        <div class="message-alert {{ message.tags }}" id="message-{{ forloop.counter }}">
+            <div class="message-content">
+                {{ message }}
+            </div>
+            <button type="button" class="message-close" onclick="closeMessage('message-{{ forloop.counter }}')">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+    <div class="dashboard-container">
+
+        <!-- Simplified Sidebar -->
+        <div class="sidebar" id="sidebar">
+            <div class="logo-area">
+                <img src="{% static 'img/logo.ico' %}" alt="ESOFT Logo" width="30">
+
+                <div class="logo-text">ESOFT Manager</div>
+            </div>
+            
+            <div class="user-profile">
+                <div class="user-avatar">
+                    {% if user.is_authenticated %}
+                        {{ user.username|slice:":1" }}{{ user.prenom|slice:":1" }}
+                    {% else %}
+                        RM
+                    {% endif %}
+                </div>
+                <div class="user-info">
+                    {% if user.is_authenticated %}
+                        <h3>{{ user.username }} {{ user.prenom }}</h3>
+                        <p>Branch Manager</p>
+                    {% else %}
+                        <h3>Guest Manager</h3>
+                        <p>Not logged in</p>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <div class="nav-menu">
+                <div class="nav-item active" data-page="dashboard">
+                    <i class="fas fa-tachometer-alt"></i>
+                    <span>Dashboard</span>
+                </div>
+                
+                <div class="nav-item" data-page="orders-management">
+                    <i class="fas fa-list-check"></i>
+                    <span>Order Management</span>
+                </div>
+                
+                <div class="nav-item" data-page="profile">
+                    <i class="fas fa-user-cog"></i>
+                    <span>My Profile</span>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Header -->
+            <div class="top-header">
+                <div class="mobile-menu-toggle" id="mobileMenuToggle">
+                    <i class="fas fa-bars"></i>
+                </div>
+                
+                <div class="page-title">
+                    <h1>Manager Dashboard</h1>
+                    <p>Management of branch {{ succursale.nom|default:"Not assigned" }}</p>
+                </div>
+                
+                <div class="header-actions">
+                    <div class="notification-bell">
+                        <i class="fas fa-bell"></i>
+                        {% if notifications_count %}
+                        <div class="notification-badge">{{ notifications_count }}</div>
+                        {% endif %}
+                    </div>
+                    
+                    {% if user.is_authenticated %}
+                    <a href="{% url 'logout' %}" class="btn-logout">
+                        <i class="fas fa-sign-out-alt"></i> Logout
+                    </a>
+                    {% else %}
+                    <a href="{% url 'login_user' %}" class="btn-logout">
+                        <i class="fas fa-sign-in-alt"></i> Login
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <!-- Content Area -->
+            <div class="content-area">
+                <!-- Dashboard Page -->
+                <div class="page-content active" id="dashboard-page">
+                    <!-- Statistics -->
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-value">{{ commandes_received }}</div>
+                            <div class="stat-label">Orders Received</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value">{{ commandes_in_progress }}</div>
+                            <div class="stat-label">In Progress</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value">{{ commandes_completed }}</div>
+                            <div class="stat-label">Completed</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value">{{ commandes_delivered }}</div>
+                            <div class="stat-label">Delivered</div>
+                        </div>
+                    </div>
+                    
+                    <!-- Title section -->
+                    <div class="dashboard-section">
+                        <h2 class="section-title">Branch Overview</h2>
+                        <p>Welcome to your management space. You can process all orders from your branch.</p>
+                    </div>
+                </div>
+                
+                <!-- Order Management -->
+                <div class="page-content" id="orders-management-page">
+                    <div class="dashboard-section">
+                        <div class="section-header">
+                            <h2 class="section-title">Order Management</h2>
+                        </div>
+                        
+                        <!-- Filters -->
+                        <div class="stat-card" style="margin-bottom: 20px;">
+                            <div style="display: flex; gap: 15px; flex-wrap: wrap;">
+                                <button class="btn-action btn-accept" onclick="filterOrders('all')">
+                                    <i class="fas fa-list"></i> All ({{ total_orders }})
+                                </button>
+                                <button class="btn-action btn-process" onclick="filterOrders('RECU')">
+                                    <i class="fas fa-inbox"></i> Received ({{ commandes_received }})
+                                </button>
+                                <button class="btn-action btn-process" onclick="filterOrders('EN_COURS')">
+                                    <i class="fas fa-spinner"></i> In Progress ({{ commandes_in_progress }})
+                                </button>
+                                <button class="btn-action btn-complete" onclick="filterOrders('TERMINE')">
+                                    <i class="fas fa-check-circle"></i> Completed ({{ commandes_completed }})
+                                </button>
+                                <button class="btn-action btn-deliver" onclick="filterOrders('LIVRE')">
+                                    <i class="fas fa-truck"></i> Delivered ({{ commandes_delivered }})
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <!-- Orders table -->
+                        <div class="orders-table-container">
+                            <table class="orders-table">
+                                <thead>
+                                    <tr>
+                                        <th>Order ID</th>
+                                        <th>Client</th>
+                                        <th>Deposit Date</th>
+                                        <th>Services</th>
+                                        <th>Amount</th>
+                                        <th>Status</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="orders-body">
+    {% for cmd in commandes %}
+    <tr data-status="{{ cmd.statut }}">
+        <td>#{{ cmd.id }}</td>
+        <td>
+            {% if cmd.client %}
+                {{ cmd.client.username }}
+            {% else %}
+                Client not specified
+            {% endif %}
+        </td>
+        <td>{{ cmd.date_depot|date:"d/m/Y" }} {{ cmd.heure_depot|time:"H:i" }}</td>
+        <td>{{ cmd.services }}</td>
+        <td>€{{ cmd.montant }}</td>
+        <td>
+            <span class="status-badge status-{{ cmd.statut|lower }}">
+                {% if cmd.statut == 'ANNULE' %}
+                    Cancelled
+                {% else %}
+                    {{ cmd.get_statut_display }}
+                {% endif %}
+            </span>
+        </td>
+        <td>
+           <div class="action-buttons">
+    {% if cmd.paiement.statut == 'PENDING' %}
+        <span style="color: #f59e0b; font-weight: 500;">
+            <i class="fas fa-hourglass-half"></i> Waiting for payment
+        </span>
+    {% elif cmd.paiement.statut == 'PAID' and cmd.statut == 'ATTENTE_RECEPTION' %}
+        <!-- Bouton pour valider la réception -->
+        <form method="post" action="{% url 'update_order_status' cmd.id %}" style="display:inline;">
+            {% csrf_token %}
+            <input type="hidden" name="new_status" value="RECU">
+            <button class="btn-action btn-accept" type="submit">
+                <i class="fas fa-check-circle"></i> Validate Reception
+            </button>
+        </form>
+    {% elif cmd.statut == 'RECU' %}
+        <form method="post" action="{% url 'update_order_status' cmd.id %}" style="display:inline;">
+            {% csrf_token %}
+            <input type="hidden" name="new_status" value="EN_COURS">
+            <button class="btn-action btn-accept" type="submit">
+                <i class="fas fa-play-circle"></i> Start
+            </button>
+        </form>
+        <form method="post" action="{% url 'cancel_order' cmd.id %}" style="display:inline;">
+            {% csrf_token %}
+            <button class="btn-action btn-cancel" type="submit">
+                <i class="fas fa-times-circle"></i> Cancel
+            </button>
+        </form>
+    {% elif cmd.statut == 'EN_COURS' %}
+        <form method="post" action="{% url 'update_order_status' cmd.id %}" style="display:inline;">
+            {% csrf_token %}
+            <input type="hidden" name="new_status" value="TERMINE">
+            <button class="btn-action btn-complete" type="submit">
+                <i class="fas fa-check-circle"></i> Complete
+            </button>
+        </form>
+        <form method="post" action="{% url 'cancel_order' cmd.id %}" style="display:inline;">
+            {% csrf_token %}
+            <button class="btn-action btn-cancel" type="submit">
+                <i class="fas fa-times-circle"></i> Cancel
+            </button>
+        </form>
+    {% elif cmd.statut == 'TERMINE' %}
+        <form method="post" action="{% url 'update_order_status' cmd.id %}" style="display:inline;">
+            {% csrf_token %}
+            <input type="hidden" name="new_status" value="LIVRE">
+            <button class="btn-action btn-deliver" type="submit">
+                <i class="fas fa-truck"></i> Deliver
+            </button>
+        </form>
+    {% elif cmd.statut == 'LIVRE' %}
+        <span style="color: #10b981; font-weight: 500;">
+            <i class="fas fa-check-circle"></i> Delivered
+        </span>
+    {% elif cmd.statut == 'ANNULE' %}
+        <span style="color: #ef4444; font-weight: 500;">
+            <i class="fas fa-times-circle"></i> Cancelled
+        </span>
+    {% endif %}
+</div>
+
+
+        </td>
+    </tr>
+    {% empty %}
+    <tr>
+        <td colspan="7" style="text-align: center; padding: 40px;">
+            <i class="fas fa-inbox" style="font-size: 48px; color: #cbd5e1; margin-bottom: 15px;"></i>
+            <p>No orders at the moment</p>
+        </td>
+    </tr>
+    {% endfor %}
+</tbody>
+
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Profile -->
+                <div class="page-content" id="profile-page">
+                    <div class="dashboard-section">
+                        <h2 class="section-title">My Profile</h2>
+                        
+                        <div class="stat-card" style="margin-bottom: 30px;">
+                            <div style="display: flex; align-items: center; gap: 20px; flex-wrap: wrap;">
+                                <div class="user-avatar" style="width: 80px; height: 80px; font-size: 28px;">
+                                    {% if user.is_authenticated %}
+                                        {{ user.username|slice:":1" }}{{ user.prenom|slice:":1" }}
+                                    {% else %}
+                                        RM
+                                    {% endif %}
+                                </div>
+                                <div>
+                                    {% if user.is_authenticated %}
+                                    <h3>{{ user.username }} {{ user.prenom }}</h3>
+                                    <p>Branch Manager</p>
+                                    <p style="color: #64748b; font-size: 14px;">Branch: {{ succursale.nom|default:"Not assigned" }}</p>
+                                    {% else %}
+                                    <h3>Not logged in</h3>
+                                    <p>Please log in to see your information</p>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                        
+                        {% if user.is_authenticated %}
+                        <div class="orders-table-container">
+                            <table class="orders-table">
+                                <thead>
+                                    <tr>
+                                        <th colspan="2">Personal Information</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td style="width: 30%; font-weight: 600;">Full Name</td>
+                                        <td>{{ user.username }} {{ user.prenom }}</td>
+                                    </tr>
+                                    <tr>
+                                        <td style="font-weight: 600;">Email</td>
+                                        <td>{{ user.email }}</td>
+                                    </tr>
+                                    <tr>
+                                        <td style="font-weight: 600;">Phone</td>
+                                        <td>{{ user.numero_tel|default:"Not provided" }}</td>
+                                    </tr>
+                                    <tr>
+                                        <td style="font-weight: 600;">Address</td>
+                                        <td>{{ user.adresse|default:"Not provided" }}</td>
+                                    </tr>
+                                    <tr>
+                                        <td style="font-weight: 600;">Registration Date</td>
+                                        <td>{{ user.date_joined|date:"d/m/Y" }}</td>
+                                    </tr>
+                                    <tr>
+                                        <td style="font-weight: 600;">Role</td>
+                                        <td>Branch Manager</td>
+                                    </tr>
+                                    {% if succursale %}
+                                    <tr>
+                                        <td style="font-weight: 600;">Assigned Branch</td>
+                                        <td>{{ succursale.nom }}</td>
+                                    </tr>
+                                    <tr>
+                                        <td style="font-weight: 600;">Branch Address</td>
+                                        <td>{{ succursale.adresse }}</td>
+                                    </tr>
+                                    {% endif %}
+                                </tbody>
+                            </table>
+                        </div>
+                        
+                        <div class="quick-actions" style="margin-top: 20px; display: flex; gap: 10px; flex-wrap: wrap;">
+                            <a href="{% url 'edit_profile' %}" class="btn-action btn-accept">
+                                <i class="fas fa-edit"></i> Edit Profile
+                            </a>
+                            <a href="{% url 'change_password' %}" class="btn-action btn-process">
+                                <i class="fas fa-key"></i> Change Password
+                            </a>
+                        </div>
+                        {% else %}
+                        <div class="stat-card" style="text-align: center; padding: 40px;">
+                            <h3 style="margin-bottom: 20px;">You are not logged in</h3>
+                            <p style="margin-bottom: 30px;">Please log in to access your profile</p>
+                            <a href="{% url 'login_user' %}" class="btn-action btn-accept" style="padding: 12px 30px;">
+                                <i class="fas fa-sign-in-alt"></i> Log In
+                            </a>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Footer -->
+            <div class="dashboard-footer">
+                &copy; 2025 ESOFT - Branch Manager Interface. All rights reserved.
+            </div>
+        </div>
+    </div>
+
+    <script src="{% static 'js/homeClient.js' %}"></script>
+    <script src="{% static 'js/rs.js' %}"></script>
+
+</body>
+</html>

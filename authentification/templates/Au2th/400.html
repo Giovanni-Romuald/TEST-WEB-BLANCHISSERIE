@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>400 - Bad Request | ESOFT Admin</title>
+    <link rel="icon" type="image/x-icon" href="{% static 'img/logo.ico' %}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{% static 'css/400.css' %}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+     
+    </style>
+</head>
+<body>
+    <div class="theme-toggle" id="themeToggle">
+        <i class="fas fa-sun"></i>
+        <i class="fas fa-moon"></i>
+    </div>
+    
+    <div class="error-container">
+        <div class="error-header">
+            <img src="{% static 'img/logo.ico' %}" alt="ESOFT Logo" width="50">
+
+            <div class="error-code">400</div>
+            <h1 class="error-title">Bad Request</h1>
+            <p class="error-description">
+                The server could not understand the request due to invalid syntax.
+                Please check the data you sent and try again.
+            </p>
+            
+            <div class="validation-message">
+                <p><strong>Validation failed:</strong> The request contains invalid or missing data</p>
+            </div>
+        </div>
+        
+        <div class="common-issues">
+            <h3><i class="fas fa-search"></i> Possible causes:</h3>
+            <ul>
+                <li><i class="fas fa-check-circle"></i> Invalid or incomplete form data</li>
+                <li><i class="fas fa-check-circle"></i> Malformed URL or incorrect parameters</li>
+                <li><i class="fas fa-check-circle"></i> Files too large or unsupported format</li>
+                <li><i class="fas fa-check-circle"></i> Invalid cookies or session</li>
+                <li><i class="fas fa-check-circle"></i> Character encoding problem</li>
+            </ul>
+        </div>
+        
+        <div class="error-actions">
+            <a href="/" class="btn btn-primary">
+                <i class="fas fa-home"></i> Back to dashboard
+            </a>
+            <a href="#" onclick="history.back()" class="btn btn-secondary">
+                <i class="fas fa-undo"></i> Go back and fix
+            </a>
+            <button onclick="clearFormData()" class="btn" style="background: linear-gradient(135deg, #3b82f6 0%, #60a5fa 100%); color: white;">
+                <i class="fas fa-eraser"></i> Clear form data
+            </button>
+        </div>
+        
+        <div class="error-footer">
+            <p><i class="fas fa-code"></i> Active OWASP validation - Protection against injections</p>
+            <p style="margin-top: 10px;">&copy; 2024 ESOFT Admin Dashboard - Error 400</p>
+        </div>
+    </div>
+
+    <script src="{% static 'js/400.js' %}">
+        // Theme management
+       
+    </script>
+</body>
+</html>

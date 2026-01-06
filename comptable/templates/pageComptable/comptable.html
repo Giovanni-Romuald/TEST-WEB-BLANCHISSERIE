@@ -1,0 +1,827 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ESOFT - Accountant</title>
+    <link rel="icon" type="image/x-icon" href="{% static 'img/logo.ico' %}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{% static 'css/homeClient.css' %}">
+    <link rel="stylesheet" href="{% static 'css/comptable.css' %}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+  
+</head>
+<body>
+    <!-- Messages -->
+    {% if messages %}
+    <div class="messages-fixed-container" id="messagesContainer">
+        {% for message in messages %}
+        <div class="message-alert {{ message.tags }}" id="message-{{ forloop.counter }}">
+            <div class="message-content">{{ message }}</div>
+            <button type="button" class="message-close" onclick="closeMessage('message-{{ forloop.counter }}')">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+    
+    <!-- Main Container -->
+    <div class="dashboard-container">
+        <!-- Sidebar -->
+        <div class="sidebar" id="sidebar">
+            <div class="logo-area">
+                <img src="{% static 'img/logo.ico' %}" alt="ESOFT Logo" width="30">
+                <div class="logo-text">ESOFT Accountant</div>
+            </div>
+            
+            <div class="user-profile">
+                <div class="user-avatar">
+                    {% if user.is_authenticated %}
+                        {{ user.username|slice:":1" }}{{ user.prenom|slice:":1" }}
+                    {% else %}
+                        AC
+                    {% endif %}
+                </div>
+                <div class="user-info">
+                    {% if user.is_authenticated %}
+                        <h3>{{ user.username }} {{ user.prenom }}</h3>
+                        <p>Accountant</p>
+                    {% else %}
+                        <h3>Guest Accountant</h3>
+                        <p>Not logged in</p>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <nav class="nav-menu">
+                <div class="nav-item active" data-page="dashboard">
+                    <i class="fas fa-tachometer-alt"></i>
+                    <span>Dashboard</span>
+                </div>
+                <div class="nav-item" data-page="payments">
+                    <i class="fas fa-credit-card"></i>
+                    <span>Payment Management</span>
+                </div>
+                <div class="nav-item" data-page="reports">
+                    <i class="fas fa-chart-bar"></i>
+                    <span>Financial Reports</span>
+                </div>
+                <div class="nav-item" data-page="profile">
+                    <i class="fas fa-user-cog"></i>
+                    <span>My Profile</span>
+                </div>
+            </nav>
+        </div>
+        
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Header -->
+            <header class="top-header">
+                <div class="mobile-menu-toggle" id="mobileMenuToggle">
+                    <i class="fas fa-bars"></i>
+                </div>
+                
+                <div class="page-title">
+                    <h1>Accountant Dashboard</h1>
+                    <p>Financial and payment management</p>
+                </div>
+                
+                <div class="header-actions">
+                    <div class="notification-bell">
+                        <i class="fas fa-bell"></i>
+                        {% if notifications_count %}
+                        <div class="notification-badge">{{ notifications_count }}</div>
+                        {% endif %}
+                    </div>
+                    <div class="theme-toggle" id="themeToggle">
+                        <i class="fas fa-sun"></i>
+                        <i class="fas fa-moon"></i>
+                    </div>
+                    
+                    {% if user.is_authenticated %}
+                    <a href="{% url 'logout' %}" class="btn-logout">
+                        <i class="fas fa-sign-out-alt"></i> Logout
+                    </a>
+                    {% else %}
+                    <a href="{% url 'login_user' %}" class="btn-logout">
+                        <i class="fas fa-sign-in-alt"></i> Login
+                    </a>
+                    {% endif %}
+                </div>
+            </header>
+            
+            <!-- Content Area -->
+            <div class="content-area">
+                <!-- Dashboard Page -->
+                <section class="page-content active" id="dashboard-page">
+                    <!-- Stats Grid -->
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-value" style="color: var(--color-success);">
+                                €{{ total_revenue|floatformat:2 }}
+                            </div>
+                            <div class="stat-label">Total Revenue</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value" style="color: var(--color-warning);">
+                                {{ pending_payments }}
+                            </div>
+                            <div class="stat-label">Pending Payments</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value" style="color: var(--color-info);">
+                                {{ validated_payments }}
+                            </div>
+                            <div class="stat-label">Validated Payments</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value" style="color: var(--color-danger);">
+                                {{ rejected_payments }}
+                            </div>
+                            <div class="stat-label">Rejected Payments</div>
+                        </div>
+                    </div>
+                    
+                    <!-- Dashboard Section -->
+                    <div class="dashboard-section">
+                        <h2 class="section-title">Financial Overview</h2>
+                        <p>Welcome to your financial management space. Manage and validate all platform payments.</p>
+                    </div>
+                    
+                    <!-- Latest Payments -->
+                    <div class="dashboard-section">
+                        <h2 class="section-title">Latest Payments</h2>
+                        <div class="orders-table-container">
+                            <table class="payments-table">
+                                <thead>
+                                    <tr>
+                                        <th>Payment ID</th>
+                                        <th>Client</th>
+                                        <th>Amount</th>
+                                        <th>Date</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for payment in recent_payments %}
+                                    <tr>
+                                        <td>#{{ payment.id }}</td>
+                                        <td>{{ payment.client.username|default:"N/A" }}</td>
+                                        <td>€{{ payment.montant }}</td>
+                                        <td>{{ payment.date_paiement |date:"d/m/Y H:i" }}</td>
+                                        <td>
+                                            <span class="status-badge status-{{ payment.status|lower }}">
+                                                {{ payment.statut }}
+                                            </span>
+                                        </td>
+                                    </tr>
+                                    {% empty %}
+                                    <tr>
+                                        <td colspan="6" style="text-align: center; padding: 40px;">
+                                            <i class="fas fa-credit-card" style="font-size: 48px; color: var(--color-gray-300); margin-bottom: 15px;"></i>
+                                            <p>No recent payments</p>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+                
+                <!-- Payments Management Page -->
+                <section class="page-content" id="payments-page">
+                    <div class="dashboard-section">
+                        <div class="section-header">
+                            <h2 class="section-title">Payment Management</h2>
+                        </div>
+                        
+                        <!-- Filters -->
+                        <div class="filters-container">
+                            <div class="filter-row">
+                                <div class="filter-group">
+                                    <label class="filter-label">Status</label>
+                                    <select class="filter-input" id="statusFilter">
+                                        <option value="all">All Statuses</option>
+                                        <option value="PENDING">Pending</option>
+                                        <option value="VALIDATED">Validated</option>
+                                        <option value="REJECTED">Rejected</option>
+                                        <option value="REFUNDED">Refunded</option>
+                                    </select>
+                                </div>
+                                
+                            </div>
+                            <div class="filter-row">
+                                <div class="filter-group">
+                                    <button class="btn-action btn-details" onclick="applyFilters()">
+                                        <i class="fas fa-filter"></i> Apply Filters
+                                    </button>
+                                  <a href="{% url 'export_payments_csv_c' %}" class="btn-action btn-export">
+                                    <i class="fas fa-file-export"></i> Export
+                                </a>
+
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Payments Table -->
+                        <div class="orders-table-container">
+                            <table class="payments-table">
+                                <thead>
+                                    <tr>
+                                        <th>Payment ID</th>
+                                        <th>Order</th>
+                                        <th>Client</th>
+                                        <th>Amount</th>
+                                        <th>Date</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="payments-body">
+                                    {% for payment in payments %}
+                                    <tr data-status="{{ payment.status }}" data-reference="{{ payment.reference }}">
+                                        <td>#{{ payment.id }}</td>
+                                        <td>#{{ payment.commande.id }}</td>
+                                        <td>{{ payment.client.username|default:"N/A" }}</td>
+                                        <td>€{{ payment.montant }}</td>
+                                        <td>{{ payment.date_paiement|date:"d/m/Y H:i" }}</td>
+                                        <td>
+                                            <span class="status-badge status-{{ payment.status|lower }}">
+                                                {{ payment.statut }}
+                                            </span>
+                                        </td>
+                                    </tr>
+                                    {% empty %}
+                                    <tr>
+                                        <td colspan="8" style="text-align: center; padding: 40px;">
+                                            <i class="fas fa-credit-card" style="font-size: 48px; color: var(--color-gray-300); margin-bottom: 15px;"></i>
+                                            <p>No payments yet</p>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+                
+                <!-- Financial Reports Page -->
+                <section class="page-content" id="reports-page">
+                    <div class="dashboard-section">
+                        <h2 class="section-title">Financial Reports</h2>
+                        
+                        <!-- Report Filters -->
+                        <div class="filters-container">
+                            <div class="filter-row">
+                                <div class="filter-group">
+                                    <label class="filter-label">Period</label>
+                                   <select id="reportPeriod" onchange="window.location.href='{% url 'pageComptable' %}?period=' + this.value">
+                                    <!-- Commentaire pour éviter les erreurs de parsing 
+                                    <option value="today">Today</option>
+                                    <option value="week">This Week</option>
+                                    -->
+                                    <option value="month" selected>This Month</option>
+                                    <!--
+                                    <option value="quarter">This Quarter</option>
+                                    <option value="year">This Year</option>
+                                    <option value="custom">Custom</option>
+                                    -->
+                                </select>
+
+                                </div>
+                                <div class="filter-group" id="customDateRange" style="display: none;">
+                                    <div style="display: flex; gap: 10px;">
+                                        <div style="flex: 1;">
+                                            <label class="filter-label">From</label>
+                                            <input type="date" class="filter-input" id="customFrom">
+                                        </div>
+                                        <div style="flex: 1;">
+                                            <label class="filter-label">To</label>
+                                            <input type="date" class="filter-input" id="customTo">
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="filter-group">
+                                  
+                                    <button class="btn-action btn-export" 
+                                            onclick="window.location.href='{% url 'export_comptable_csv' %}?period=' + document.getElementById('reportPeriod').value">
+                                        <i class="fas fa-file-export"></i> Export
+                                    </button>
+
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Report Stats -->
+                        <div class="stats-grid" id="reportStats">
+                            <div class="stat-card">
+                                <div class="stat-value" style="color: var(--color-success);">
+                                    €{{ monthly_revenue|floatformat:2 }}
+                                </div>
+                                <div class="stat-label">Monthly Revenue</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-value" style="color: var(--color-info);">
+                                    {{ monthly_orders }}
+                                </div>
+                                <div class="stat-label">This Month Orders</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-value" style="color: var(--color-purple);">
+                                    €{{ average_order_value|floatformat:2 }}
+                                </div>
+                                <div class="stat-label">Average Order Value</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-value" style="color: var(--color-warning);">
+                                    {{ payment_success_rate|floatformat:1 }}%
+                                </div>
+                                <div class="stat-label">Payment Success Rate</div>
+                            </div>
+                        </div>
+                        
+                        <div class="stat-card" style="margin-top: 20px; padding: 40px; border-radius: 16px; background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%); box-shadow: 0 8px 32px rgba(0,0,0,0.08); border: 1px solid rgba(255,255,255,0.8);">
+                            <div style="text-align:center; margin-bottom: 35px;">
+                                <h3 style="font-weight:700; color:#1e293b; font-size: 26px; margin-bottom: 8px; letter-spacing: -0.5px;">Monthly Financial Analysis</h3>
+                                <p style="color:#64748b; font-size: 15px; max-width: 600px; margin: 0 auto;">Historical trends and projections based on mathematical models</p>
+                            </div>
+                            
+                            <!-- Enlarged single chart -->
+                            <div style="position: relative; height: 500px; width: 100%; background: white; border-radius: 14px; padding: 30px; box-shadow: 0 4px 20px rgba(0,0,0,0.06); border: 1px solid #e2e8f0;">
+                                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px;">
+                                    <div>
+                                        <h4 style="color:#1e293b; font-size: 20px; font-weight: 600; margin-bottom: 6px;">Financial Evolution & Projection</h4>
+                                        <p style="color:#64748b; font-size: 14px; margin: 0;">
+                                            Actual data and projections based on exponential model (8% growth rate)
+                                        </p>
+                                    </div>
+                                    <div style="display: flex; gap: 25px;">
+                                        <div style="display: flex; align-items: center;">
+                                            <div style="width: 16px; height: 16px; background: #3b82f6; border-radius: 4px; margin-right: 10px; box-shadow: 0 2px 4px rgba(59, 130, 246, 0.3);"></div>
+                                            <span style="font-size: 14px; color:#475569; font-weight: 500;">Actual & projected revenues</span>
+                                        </div>
+                                        <div style="display: flex; align-items: center;">
+                                            <div style="width: 16px; height: 3px; background: #10b981; border-radius: 2px; margin-right: 10px;"></div>
+                                            <span style="font-size: 14px; color:#475569; font-weight: 500;">Logarithmic trend</span>
+                                        </div>
+                                        <div style="display: flex; align-items: center;">
+                                            <div style="width: 16px; height: 16px; background: #f59e0b; border-radius: 50%; margin-right: 10px; box-shadow: 0 2px 4px rgba(245, 158, 11, 0.3);"></div>
+                                            <span style="font-size: 14px; color:#475569; font-weight: 500;">Key data points</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <canvas id="trendChart" height="400" style="width: 100% !important;"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+                
+                <!-- Profile Page -->
+                <section class="page-content" id="profile-page">
+                    <div class="dashboard-section">
+                        <h2 class="section-title">My Profile</h2>
+                        
+                        <!-- Profile Header -->
+                        <div class="stat-card" style="margin-bottom: 30px;">
+                            <div style="display: flex; align-items: center; gap: 20px; flex-wrap: wrap;">
+                                <div class="user-avatar" style="width: 80px; height: 80px; font-size: 28px;">
+                                    {% if user.is_authenticated %}
+                                        {{ user.username|slice:":1" }}{{ user.prenom|slice:":1" }}
+                                    {% else %}
+                                        AC
+                                    {% endif %}
+                                </div>
+                                <div>
+                                    {% if user.is_authenticated %}
+                                    <h3>{{ user.username }} {{ user.prenom }}</h3>
+                                    <p>Accountant</p>
+                                    <p style="color: var(--color-gray-500); font-size: 14px;">Department: Finance</p>
+                                    {% else %}
+                                    <h3>Not Logged In</h3>
+                                    <p>Please log in to see your information</p>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                        
+                        {% if user.is_authenticated %}
+                        <!-- Personal Information -->
+                        <div class="orders-table-container">
+                            <table class="payments-table">
+                                <thead>
+                                    <tr>
+                                        <th colspan="2">Personal Information</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td style="width: 30%; font-weight: 600;">Full Name</td>
+                                        <td>{{ user.username }} {{ user.prenom }}</td>
+                                    </tr>
+                                    <tr>
+                                        <td style="font-weight: 600;">Email</td>
+                                        <td>{{ user.email }}</td>
+                                    </tr>
+                                    <tr>
+                                        <td style="font-weight: 600;">Phone Number</td>
+                                        <td>{{ user.numero_tel|default:"Not provided" }}</td>
+                                    </tr>
+                                    <tr>
+                                        <td style="font-weight: 600;">Address</td>
+                                        <td>{{ user.adresse|default:"Not provided" }}</td>
+                                    </tr>
+                                    <tr>
+                                        <td style="font-weight: 600;">Registration Date</td>
+                                        <td>{{ user.date_joined|date:"d/m/Y" }}</td>
+                                    </tr>
+                                    <tr>
+                                        <td style="font-weight: 600;">Role</td>
+                                        <td>Accountant</td>
+                                    </tr>
+                                    <tr>
+                                        <td style="font-weight: 600;">Department</td>
+                                        <td>Finance</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        
+                        <!-- Profile Actions -->
+                        <div class="quick-actions" style="margin-top: 20px; display: flex; gap: 10px; flex-wrap: wrap;">
+                            <a href="{% url 'edit_profile' %}" class="btn-action btn-validate">
+                                <i class="fas fa-edit"></i> Edit Profile
+                            </a>
+
+                              <a href="" class="btn-action btn-validate">
+                                <i class="fas fa-edit"></i>Notifications
+                            </a>
+                        </div>
+                        {% else %}
+                        <!-- Not Logged In -->
+                        <div class="stat-card" style="text-align: center; padding: 40px;">
+                            <h3 style="margin-bottom: 20px;">You are not logged in</h3>
+                            <p style="margin-bottom: 30px;">Please log in to access your profile</p>
+                            <a href="{% url 'login_user' %}" class="btn-action btn-validate" style="padding: 12px 30px;">
+                                <i class="fas fa-sign-in-alt"></i> Log In
+                            </a>
+                        </div>
+                        {% endif %}
+                    </div>
+                </section>
+            </div>
+            
+            <!-- Footer -->
+            <footer class="dashboard-footer">
+                &copy; 2025 ESOFT - Accountant Interface. All rights reserved.
+            </footer>
+        </main>
+    </div>
+
+    <!-- Payment Details Modal -->
+    <div class="modal" id="paymentModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Payment Details</h3>
+                <button class="modal-close" onclick="closeModal()">&times;</button>
+            </div>
+            <div class="modal-body" id="paymentDetails">
+                <!-- Payment details will be loaded here via JavaScript -->
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript -->
+    <script src="{% static 'js/homeClient.js' %}"></script> 
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="{% static 'js/graphique.js' %}"></script>
+<script>
+(function() {
+    'use strict';
+    
+    // Configuration globale
+    const CONFIG = {
+        CHART: {
+            COLORS: {
+                PRIMARY: '#3b82f6',
+                SECONDARY: '#10b981',
+                WARNING: '#f59e0b',
+                GRADIENT_START: 'rgba(59,130,246,0.25)',
+                GRADIENT_END: 'rgba(59,130,246,0.05)'
+            },
+            ANIMATION: {
+                DURATION: 1000,
+                EASING: 'easeOutQuart'
+            },
+            PERIODS: {
+                PAST: 2,
+                FUTURE: 3
+            }
+        },
+        PROJECTION: {
+            DEFAULT_GROWTH_RATE: 0.08,
+            CONFIDENCE_MARGIN: 0.05,
+            LOG_SCALE_FACTOR: 2200
+        }
+    };
+
+    // Récupération sécurisée des données
+    const financialData = {
+        monthly_revenue: safeParseNumber("{{ monthly_revenue|default:0 }}"),
+        monthly_orders: safeParseNumber("{{ monthly_orders|default:0 }}"),
+        average_order_value: safeParseNumber("{{ average_order_value|default:0 }}"),
+        payment_success_rate: safeParseNumber("{{ payment_success_rate|default:0 }}")
+    };
+
+    // Fonctions utilitaires
+    function safeParseNumber(value, defaultValue = 0) {
+        const num = Number(value);
+        return isNaN(num) ? defaultValue : Math.max(0, num);
+    }
+
+    function formatCurrency(value, locale = 'fr-FR', currency = 'EUR') {
+        return new Intl.NumberFormat(locale, {
+            style: 'currency',
+            currency: currency,
+            minimumFractionDigits: 0,
+            maximumFractionDigits: 0
+        }).format(value);
+    }
+
+    // Module de calculs financiers
+    const FinancialCalculator = {
+        calculateExponentialProjection(baseValue, periods, growthRate = CONFIG.PROJECTION.DEFAULT_GROWTH_RATE) {
+            if (baseValue <= 0 || periods <= 0) return [];
+            
+            return Array.from({ length: periods }, (_, i) => {
+                const projected = baseValue * Math.pow(1 + growthRate, i);
+                return Math.round(projected);
+            });
+        },
+
+        calculateLogarithmicTrend(values, scaleFactor = CONFIG.PROJECTION.LOG_SCALE_FACTOR) {
+            return values.map(v => Math.log(v + 1) * scaleFactor);
+        },
+
+        calculateConfidenceInterval(value, periodsAhead) {
+            const margin = value * CONFIG.PROJECTION.CONFIDENCE_MARGIN * periodsAhead;
+            return {
+                upper: Math.round(value + margin),
+                lower: Math.max(0, Math.round(value - margin))
+            };
+        },
+
+        generateHistoricalData(currentValue, pastPeriods = CONFIG.CHART.PERIODS.PAST) {
+            // Simulation de données historiques basées sur le courant
+            const decayFactors = [0.85, 0.92, 1.0];
+            return Array.from({ length: pastPeriods }, (_, i) => {
+                const factor = i < decayFactors.length ? decayFactors[i] : 0.85;
+                return Math.round(currentValue * factor);
+            });
+        }
+    };
+
+    // Module de création de graphique
+    const ChartBuilder = {
+        createGradient(ctx, colorStart, colorEnd) {
+            const gradient = ctx.createLinearGradient(0, 0, 0, ctx.canvas.height);
+            gradient.addColorStop(0, colorStart);
+            gradient.addColorStop(1, colorEnd);
+            return gradient;
+        },
+
+        getChartConfig(data, labels) {
+            const ctx = document.getElementById('trendChart').getContext('2d');
+            
+            return {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [
+                        {
+                            label: 'Revenus mensuels',
+                            data: data.revenues,
+                            borderColor: CONFIG.CHART.COLORS.PRIMARY,
+                            backgroundColor: this.createGradient(
+                                ctx,
+                                CONFIG.CHART.COLORS.GRADIENT_START,
+                                CONFIG.CHART.COLORS.GRADIENT_END
+                            ),
+                            borderWidth: 4,
+                            fill: true,
+                            tension: 0.4,
+                            pointBackgroundColor: (ctx) => {
+                                const index = ctx.dataIndex;
+                                return index === CONFIG.CHART.PERIODS.PAST ? 
+                                    CONFIG.CHART.COLORS.WARNING : 
+                                    CONFIG.CHART.COLORS.PRIMARY;
+                            },
+                            pointRadius: (ctx) => {
+                                return ctx.dataIndex === CONFIG.CHART.PERIODS.PAST ? 8 : 6;
+                            },
+                            pointHoverRadius: (ctx) => {
+                                return ctx.dataIndex === CONFIG.CHART.PERIODS.PAST ? 12 : 10;
+                            }
+                        },
+                        {
+                            label: 'Tendance logarithmique',
+                            data: data.trend,
+                            borderColor: CONFIG.CHART.COLORS.SECONDARY,
+                            borderWidth: 3,
+                            borderDash: [8, 4],
+                            fill: false,
+                            tension: 0.3,
+                            pointRadius: 0
+                        }
+                    ]
+                },
+                options: this.getChartOptions()
+            };
+        },
+
+        getChartOptions() {
+            return {
+                responsive: true,
+                maintainAspectRatio: true,
+                animation: {
+                    duration: CONFIG.CHART.ANIMATION.DURATION,
+                    easing: CONFIG.CHART.ANIMATION.EASING
+                },
+                interaction: {
+                    intersect: false,
+                    mode: 'index'
+                },
+                plugins: {
+                    legend: {
+                        display: true,
+                        position: 'top',
+                        labels: {
+                            padding: 20,
+                            usePointStyle: true,
+                            font: {
+                                size: 12
+                            }
+                        }
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: (context) => {
+                                let label = context.dataset.label || '';
+                                if (label) {
+                                    label += ': ';
+                                }
+                                label += formatCurrency(context.parsed.y);
+                                return label;
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    x: {
+                        grid: {
+                            display: true,
+                            color: 'rgba(0, 0, 0, 0.05)'
+                        }
+                    },
+                    y: {
+                        beginAtZero: true,
+                        grid: {
+                            color: 'rgba(0, 0, 0, 0.05)'
+                        },
+                        ticks: {
+                            callback: (value) => formatCurrency(value)
+                        }
+                    }
+                }
+            };
+        }
+    };
+
+    // Module d'animations
+    const Animator = {
+        animateKPIElements() {
+            const kpiElements = document.querySelectorAll('.stat-card [style*="font-size: 24px"], .kpi-value');
+            if (!kpiElements.length) return;
+            
+            kpiElements.forEach((el, index) => {
+                // Réinitialisation
+                el.style.opacity = '0';
+                el.style.transform = 'translateY(20px)';
+                el.style.transition = 'none';
+                
+                // Animation différée
+                requestAnimationFrame(() => {
+                    setTimeout(() => {
+                        el.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+                        el.style.opacity = '1';
+                        el.style.transform = 'translateY(0)';
+                    }, 100 + (index * 150));
+                });
+            });
+        },
+
+        addChartHoverEffects() {
+            const chartCanvas = document.getElementById('trendChart');
+            if (!chartCanvas) return;
+            
+            chartCanvas.addEventListener('mouseenter', () => {
+                chartCanvas.style.cursor = 'crosshair';
+            });
+            
+            chartCanvas.addEventListener('mouseleave', () => {
+                chartCanvas.style.cursor = 'default';
+            });
+        }
+    };
+
+    // Initialisation principale
+    function init() {
+        try {
+            // Validation des données
+            if (financialData.monthly_revenue <= 0) {
+                console.warn('Données financières insuffisantes pour les projections');
+                return;
+            }
+
+            // Préparation des données
+            const pastPeriods = CONFIG.CHART.PERIODS.PAST;
+            const futurePeriods = CONFIG.CHART.PERIODS.FUTURE;
+            
+            const historicalData = FinancialCalculator.generateHistoricalData(
+                financialData.monthly_revenue, 
+                pastPeriods
+            );
+            
+            const projections = FinancialCalculator.calculateExponentialProjection(
+                financialData.monthly_revenue, 
+                futurePeriods + 1
+            );
+            
+            // Combinaison des données
+            const allRevenues = [
+                ...historicalData,
+                ...projections.slice(1) // On exclut le premier élément qui est le mois actuel
+            ];
+            
+            const logarithmicTrend = FinancialCalculator.calculateLogarithmicTrend(allRevenues);
+            
+            // Création des labels
+            const labels = [];
+            for (let i = pastPeriods; i > 0; i--) {
+                labels.push(`M-${i}`);
+            }
+            labels.push('Mois actuel');
+            for (let i = 1; i <= futurePeriods; i++) {
+                labels.push(`M+${i} (proj.)`);
+            }
+
+            // Création du graphique
+            const chartElement = document.getElementById('trendChart');
+            if (chartElement) {
+                const chartConfig = ChartBuilder.getChartConfig({
+                    revenues: allRevenues,
+                    trend: logarithmicTrend
+                }, labels);
+                
+                new Chart(chartElement.getContext('2d'), chartConfig);
+            }
+
+            // Initialisation des animations
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', () => {
+                    Animator.animateKPIElements();
+                    Animator.addChartHoverEffects();
+                });
+            } else {
+                Animator.animateKPIElements();
+                Animator.addChartHoverEffects();
+            }
+
+            // Exposer les données pour le débogage
+            window.financialData = financialData;
+
+        } catch (error) {
+            console.error('Erreur lors de l\'initialisation du dashboard:', error);
+            // Afficher un message d'erreur si nécessaire
+            const chartElement = document.getElementById('trendChart');
+            if (chartElement) {
+                chartElement.style.display = 'none';
+                const errorDiv = document.createElement('div');
+                errorDiv.className = 'chart-error';
+                errorDiv.textContent = 'Impossible de charger les données du graphique';
+                chartElement.parentNode.appendChild(errorDiv);
+            }
+        }
+    }
+
+    // Démarrer l'initialisation
+    init();
+
+})();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>404 - Page Not Found | ESOFT Admin</title>
+    <link rel="icon" type="image/x-icon" href="{% static 'img/logo.ico' %}">
+    <link rel="stylesheet" href="{% static 'css/404.css' %}">
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+   
+</head>
+<body>
+    <div class="theme-toggle" id="themeToggle">
+        <i class="fas fa-sun"></i>
+        <i class="fas fa-moon"></i>
+    </div>
+    
+    <div class="error-container">
+        <div class="error-header">
+            <img src="{% static 'img/logo.ico' %}" alt="ESOFT Logo" width="90">
+            
+            <div class="error-code">404</div>
+            <h1 class="error-title">Page Not Found</h1>
+            <p class="error-description">
+                The page you are looking for appears to have been moved, deleted, or does not exist.
+                Check the URL or use the navigation to find your way back.
+            </p>
+        </div>
+        
+        <div class="error-actions">
+            <a href="/" class="btn btn-primary">
+                <i class="fas fa-home"></i> Back to dashboard
+            </a>
+            <a href="#" onclick="history.back()" class="btn btn-secondary">
+                <i class="fas fa-arrow-left"></i> Previous page
+            </a>
+        </div>
+        
+        <div class="error-footer">
+            <p><i class="fas fa-info-circle"></i> If the problem persists, contact the system administrator</p>
+            <p style="margin-top: 10px;">&copy; 2026 ESOFT Admin Dashboard - Error 404</p>
+        </div>
+    </div>
+
+       <script src="{% static 'js/400.js' %}">
+       
+    </script>
+</body>
+</html>

@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>500 - Server Error | ESOFT Admin</title>
+    <link rel="icon" type="image/x-icon" href="{% static 'img/logo.ico' %}">
+    <link rel="stylesheet" href="{% static 'css/500.css' %}">
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+   
+</head>
+<body>
+    <div class="theme-toggle" id="themeToggle">
+        <i class="fas fa-sun"></i>
+        <i class="fas fa-moon"></i>
+    </div>
+    
+    <div class="error-container">
+        <div class="error-header">
+            <img src="{% static 'img/logo.ico' %}" alt="ESOFT Logo" width="50">
+
+            <div class="error-code">500</div>
+            <h1 class="error-title">Internal Server Error</h1>
+            <p class="error-description">
+                The server encountered an internal error and was unable to complete your request.
+                Our technical team has been notified and is working to resolve the issue.
+            </p>
+            
+            <div class="error-details">
+                <p><strong>Technical Error:</strong> Internal Server Error</p>
+                <p><strong>Timestamp:</strong> <span id="timestamp"></span></p>
+                <p><strong>Error ID:</strong> ERR_{{ "now"|date:"YmdHis" }}</p>
+            </div>
+        </div>
+        
+        <div class="error-actions">
+            <a href="/" class="btn btn-primary">
+                <i class="fas fa-home"></i> Home
+            </a>
+            <a href="#" onclick="location.reload()" class="btn btn-secondary">
+                <i class="fas fa-redo"></i> Try Again
+            </a>
+            <a href="mailto:support@esoft.com" class="btn btn-danger">
+                <i class="fas fa-life-ring"></i> Technical Support
+            </a>
+        </div>
+        
+        <div class="error-footer">
+            <p><i class="fas fa-exclamation-triangle"></i> For emergencies, contact support at +33 1 23 45 67 89</p>
+            <p style="margin-top: 10px;">&copy; 2024 ESOFT Admin Dashboard - Error 500</p>
+        </div>
+    </div>
+
+        <script src="{% static 'js/400.js' %}">
+       
+    </script>
+</body>
+</html>

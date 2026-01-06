@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>503 - Maintenance | ESOFT Admin</title>
+    <link rel="icon" type="image/x-icon" href="{% static 'img/logo.ico' %}">
+    <link rel="stylesheet" href="{% static 'css/503.css' %}">
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+   
+</head>
+<body>
+    <div class="theme-toggle" id="themeToggle">
+        <i class="fas fa-sun"></i>
+        <i class="fas fa-moon"></i>
+    </div>
+    
+    <div class="error-container">
+        <div class="error-header">
+            <div class="logo-area">
+                <div class="logo-icon" style="background: linear-gradient(135deg, #10b981 0%, #34d399 100%);">
+                    <i class="fas fa-tools"></i>
+                </div>
+                <div class="logo-text">ESOFT Admin</div>
+            </div>
+            
+            <div class="error-code">503</div>
+            <h1 class="error-title">Maintenance in Progress</h1>
+            <p class="error-description">
+                The system is currently undergoing maintenance for improvements.
+                We are working to restore service as quickly as possible.
+            </p>
+        </div>
+        
+        <div class="maintenance-info">
+            <h3><i class="fas fa-info-circle"></i> Maintenance Information:</h3>
+            <p><strong>Type:</strong> Scheduled maintenance</p>
+            <p><strong>Start:</strong> 03/15/2024 23:00</p>
+            <p><strong>Estimated end:</strong> 03/16/2024 02:00</p>
+            <p><strong>Impact:</strong> All branches</p>
+            
+            <div class="progress-container">
+                <p><strong>Progress:</strong> <span id="progressPercent">75%</span></p>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill" style="width: 75%;"></div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="countdown" id="countdown">
+            <div class="countdown-item">
+                <div class="countdown-value" id="hours">02</div>
+                <div class="countdown-label">Hours</div>
+            </div>
+            <div class="countdown-item">
+                <div class="countdown-value" id="minutes">15</div>
+                <div class="countdown-label">Minutes</div>
+            </div>
+            <div class="countdown-item">
+                <div class="countdown-value" id="seconds">30</div>
+                <div class="countdown-label">Seconds</div>
+            </div>
+        </div>
+        
+        <div class="error-actions">
+            <button onclick="checkStatus()" class="btn btn-primary">
+                <i class="fas fa-sync-alt"></i> Check Status
+            </button>
+            <a href="mailto:support@esoft.com" class="btn btn-secondary">
+                <i class="fas fa-envelope"></i> Emergency Contact
+            </a>
+        </div>
+        
+        <div class="error-footer">
+            <p><i class="fas fa-clock"></i> Automatic update every 30 seconds</p>
+            <p style="margin-top: 10px;">&copy; 2024 ESOFT Admin Dashboard - Maintenance</p>
+        </div>
+    </div>
+
+    <script src="{% static 'js/503.js' %}">
+      
+    </script>
+</body>
+</html>
